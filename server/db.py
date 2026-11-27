@@ -113,6 +113,17 @@ SCHEMA = [
         UPDATED_AT INTEGER NOT NULL
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS SHARE (
+        CODE       TEXT    PRIMARY KEY,
+        PAYLOAD    TEXT    NOT NULL,
+        TEXT       TEXT    NOT NULL,
+        CREATED_AT INTEGER NOT NULL,
+        EXPIRE_AT  INTEGER NOT NULL,
+        CREATED_IP TEXT
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS IDX_SHARE_EXPIRE ON SHARE(EXPIRE_AT)",
 ]
 
 # 失败请求的追踪表。沿用 app.py 原来的表名与列，只做追加，不破坏已有数据。

@@ -16,6 +16,7 @@ import json
 import time
 import urllib.error
 import urllib.request
+import uuid
 
 import config
 
@@ -222,6 +223,79 @@ def tts(text, voice=None, speed=None):
     content, _ = _request("/audio/speech", payload, raw=True,
                           timeout=config.Config.AI_TIMEOUT)
     return content
+
+
+# ---------------------------------------------------------------- 语音识别
+
+ASR_CONTENT_TYPES = {
+    "webm": "audio/webm",
+    "ogg": "audio/ogg",
+    "wav": "audio/wav",
+    "mp3": "audio/mpeg",
+    "m4a": "audio/mp4",
+    "mp4": "audio/mp4",
+}
+
+
+def asr(audio_bytes, audio_format="webm", model=None, timeout=None):
+    """语音转文字，返回 {"text", "language", "duration"}。
+
+    SiliconFlow 的 /audio/transcriptions 只收 multipart 文件上传，
+    不是流式接口；实时效果靠前端切片 + 服务端会话累加（见 api_asr.py）。
+    """
+    if not available():
+        raise AiError("服务端未配置 SILICONFLOW_API_KEY")
+    if not audio_bytes:
+        raise AiError("音频为空")
+
+    ext = (audio_format or "webm").lower().lstrip(".")
+    content_type = ASR_CONTENT_TYPES.get(ext, "application/octet-stream")
+    boundary = "----yinling" + uuid.uuid4().hex
+
+    def field(name, value):
+        return (
+            '--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n'
+            % (boundary, name, value)
+        ).encode("utf-8")
+
+    body = b""
+    body += field("model", model or config.Config.AI_ASR_MODEL)
+    body += field("response_format", "json")
+    body += (
+        '--%s\r\nContent-Disposition: form-data; name="file"; filename="audio.%s"\r\n'
+        "Content-Type: %s\r\n\r\n" % (boundary, ext, content_type)
+    ).encode("utf-8")
+    body += audio_bytes
+    body += ("\r\n--%s--\r\n" % boundary).encode("utf-8")
+
+    request = urllib.request.Request(
+        config.Config.SILICONFLOW_BASE + "/audio/transcriptions",
+        data=body,
+        method="POST",
+        headers={
+            "Authorization": "Bearer " + _key(),
+            "Content-Type": "multipart/form-data; boundary=" + boundary,
+        },
+    )
+    timeout = timeout or config.Config.AI_TIMEOUT
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", "replace")[:300]
+        raise AiError("SiliconFlow HTTP {}: {}".format(error.code, detail))
+    except urllib.error.URLError as error:
+        raise AiError("SiliconFlow 连接失败：{}".format(getattr(error, "reason", error)))
+    except TimeoutError:
+        raise AiError("SiliconFlow 请求超时")
+    except json.JSONDecodeError:
+        raise AiError("语音识别返回的不是 JSON")
+
+    return {
+        "text": (data.get("text") or "").strip(),
+        "language": data.get("language"),
+        "duration": data.get("duration"),
+    }
 
 
 # ---------------------------------------------------------------- 计时

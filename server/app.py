@@ -23,9 +23,11 @@ if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
 import api_analyze
+import api_asr
 import api_auth
 import api_elders
 import api_health
+import api_share
 import api_sos
 import api_tts
 import config
@@ -51,6 +53,8 @@ def create_app():
     app.register_blueprint(api_health.bp)
     app.register_blueprint(api_sos.bp)
     app.register_blueprint(api_analyze.bp)
+    app.register_blueprint(api_asr.bp)
+    app.register_blueprint(api_share.bp)
     app.register_blueprint(api_tts.bp)
 
     # ------------------------------------------------------------ 请求钩子

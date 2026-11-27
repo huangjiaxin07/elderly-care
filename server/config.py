@@ -147,6 +147,20 @@ class Config:
     TTS_PER_IP_PER_MIN = _int("TTS_PER_IP_PER_MIN", 10)
     TTS_CACHE_SIZE = _int("TTS_CACHE_SIZE", 64)
 
+    # ---- 语音识别（ASR）----
+    # SiliconFlow 的 SenseVoice 走 /audio/transcriptions，不是流式接口，
+    # 所以「实时」用「前端切片 + 服务端会话累加」实现，见 FRONTEND-API-NEW.md。
+    AI_ASR_MODEL = os.getenv("AI_ASR_MODEL", "FunAudioLLM/SenseVoiceSmall")
+    ASR_MAX_BYTES = _int("ASR_MAX_BYTES", 8 * 1024 * 1024)   # 单段音频上限（解码后）
+    ASR_PER_IP_PER_MIN = _int("ASR_PER_IP_PER_MIN", 40)      # 3 秒一片，放得宽一些
+    ASR_SESSION_TTL = _int("ASR_SESSION_TTL", 300)           # 会话 5 分钟不用就丢
+    ASR_SESSION_MAX_CHARS = _int("ASR_SESSION_MAX_CHARS", 2000)
+
+    # ---- 告诉家人（分享）----
+    SHARE_TTL_SECONDS = _int("SHARE_TTL_SECONDS", 7 * 24 * 3600)
+    SHARE_PER_IP_PER_MIN = _int("SHARE_PER_IP_PER_MIN", 10)
+    SHARE_BASE_URL = os.getenv("SHARE_BASE_URL", "https://czb.overpass.top").rstrip("/")
+
     # ---- HTTPS（仅当证书存在时启用）----
     SSL_CERT = os.getenv("SSL_CERT", "")
     SSL_KEY = os.getenv("SSL_KEY", "")
