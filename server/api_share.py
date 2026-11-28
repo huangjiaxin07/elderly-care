@@ -67,6 +67,10 @@ def _build_text(payload):
             lines.append("{}. {}".format(index, reason))
     if payload["advice"]:
         lines.append("建议：{}".format(payload["advice"]))
+    if payload["actions"]:
+        lines.append("先做这几件事：")
+        for index, action in enumerate(payload["actions"], start=1):
+            lines.append("{}. {}".format(index, action))
     if payload["mantra"]:
         lines.append("记住：{}".format(payload["mantra"]))
     if payload["preview"]:
@@ -103,6 +107,7 @@ def create_share():
         "score": score,
         "hint": _clip(data.get("hint"), 120),
         "reasons": _clean_reasons(data.get("reasons")),
+        "actions": _clean_reasons(data.get("actions")),
         "advice": _clip(data.get("advice"), 200),
         "mantra": _clip(data.get("mantra"), 60),
         "preview": _clip(data.get("preview"), 120),

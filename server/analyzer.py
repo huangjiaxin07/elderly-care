@@ -12,16 +12,30 @@ import rag
 
 LEVELS = {"high", "medium", "low", "none"}
 
+# 模型没给动作时用的兜底清单。宁可多给一条确定安全的动作，
+# 也不要让老人只看到一句「提高警惕」。
+DEFAULT_ACTIONS = {
+    "high": ["不要回复这条消息", "不要回拨对方号码", "不要点开链接", "打 96110 核实"],
+    "medium": ["先不要回复", "不要点链接", "跟家人核实一下", "打 96110 问问"],
+    "low": ["涉及转账先核实", "打 96110 问问"],
+    "none": ["涉及转账先核实", "拿不准就问家人或 96110"],
+}
+
 SYSTEM_PROMPT = """你是面向中国老年人的反诈助理。你只做风险提示，不能替代警方判断，也不要制造恐慌。
 
 输出要求（必须严格遵守）：
 1. 只输出一个 JSON 对象；不要输出任何解释文字、前后缀或 ``` 代码块标记；
-2. 字段顺序必须是：hint、level、score、reasons、advice；
+2. 字段顺序必须是：hint、level、score、reasons、advice、actions；
 3. hint：一句话结论，40 字以内，语气平和，直接说这条内容像什么；
 4. level：只能是 high、medium、low、none 之一；
 5. score：0 到 100 的整数，越高越危险；
 6. reasons：2 到 4 条，每条 30 字以内，写明判断依据；
-7. advice：1 到 2 句话，60 字以内，告诉老人现在该做什么。
+7. advice：1 到 2 句话，60 字以内，告诉老人现在该做什么；
+8. actions：2 到 4 条具体动作，每条 14 字以内，动词开头，老人可以直接照着做。
+   - 针对这条内容本身写，不要复述 reasons，也不要写「提高警惕」这类空话；
+   - 高风险优先写「不要回复这条消息」「不要回拨对方号码」「不要点开链接」「打 96110 核实」；
+   - 中低风险写「先不要回复」「不要点链接」「跟家人核实一下」这类；
+   - 涉及转账、验证码、屏幕共享时，必须有一条是停下来核实。
 
 判断原则：
 - 涉及转账、验证码、屏幕共享、陌生链接、下载陌生 App，至少按 medium 处理；
@@ -99,7 +113,7 @@ def normalize(data):
     def clean(value, limit):
         if not isinstance(value, str):
             return ""
-        return value.strip()[:limit]
+        return " ".join(value.split())[:limit]
 
     reasons = []
     raw_reasons = data.get("reasons")
@@ -111,12 +125,27 @@ def normalize(data):
     if not reasons:
         reasons = ["模型没有给出具体依据，请自行核实。"]
 
+    actions = []
+    raw_actions = data.get("actions")
+    if isinstance(raw_actions, list):
+        for item in raw_actions:
+            text = clean(item, 16).rstrip("。．！!？?；;，,")
+            if text and text not in actions:
+                actions.append(text)
+    if not actions:
+        actions = list(DEFAULT_ACTIONS.get(level, DEFAULT_ACTIONS["low"]))
+    # 高风险 / 中风险一定要有一条「打电话核实」，模型漏了就补上
+    if level in ("high", "medium") and not any(
+            "96110" in item or "110" in item for item in actions):
+        actions = actions[:3] + ["打 96110 核实"]
+
     return {
         "hint": clean(data.get("hint"), 80) or "这条内容需要留意。",
         "level": level,
         "score": score,
         "reasons": reasons[:4],
         "advice": clean(data.get("advice"), 120) or "拿不准时先问家人，或拨打 96110 核实。",
+        "actions": actions[:4],
     }
 
 
