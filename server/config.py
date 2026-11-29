@@ -125,8 +125,11 @@ class Config:
 
     # 实测结论：DeepSeek-V3.2 在这个任务上比 Qwen3.5 系列快 2-3 倍，
     # 输出也更短（150 tok vs 1300+ tok），所以做主力分析模型。
-    AI_MODEL = os.getenv("AI_MODEL", "deepseek-ai/DeepSeek-V3.2")
-    AI_VL_MODEL = os.getenv("AI_VL_MODEL", "Qwen/Qwen3-VL-8B-Instruct")
+    # 实测选型（2026-11-29，24 样本 × 2 轮）：GLM-4-32B 诈骗召回 20/20、总耗时 3.3s；
+    # Qwen2.5-72B 召回 17/20、5.0s；DeepSeek-V3.2 召回 18/20、9.4s。详见 docs/模型实测-2026-11-29.md。
+    AI_MODEL = os.getenv("AI_MODEL", "THUDM/GLM-4-32B-0414")
+    # 2026-11-29 实测：30B-A3B 与 8B 判定一致，但快约 1.3 秒（3.9s vs 5.2s）
+    AI_VL_MODEL = os.getenv("AI_VL_MODEL", "Qwen/Qwen3-VL-30B-A3B-Instruct")
     AI_EMBED_MODEL = os.getenv("AI_EMBED_MODEL", "Pro/BAAI/bge-m3")
     AI_RERANK_MODEL = os.getenv("AI_RERANK_MODEL", "Pro/BAAI/bge-reranker-v2-m3")
     AI_TTS_MODEL = os.getenv("AI_TTS_MODEL", "FunAudioLLM/CosyVoice2-0.5B")
@@ -150,7 +153,9 @@ class Config:
     # ---- 语音识别（ASR）----
     # SiliconFlow 的 SenseVoice 走 /audio/transcriptions，不是流式接口，
     # 所以「实时」用「前端切片 + 服务端会话累加」实现，见 FRONTEND-API-NEW.md。
-    AI_ASR_MODEL = os.getenv("AI_ASR_MODEL", "FunAudioLLM/SenseVoiceSmall")
+    # 2026-11-29 实测：Qwen3-ASR-1.7B 字符错误率 8%、0.5s；SenseVoiceSmall 13%、13s。
+    # Qwen3-ASR 官方支持 22 种中文口音/方言，SenseVoice 仅普通话+粤语。
+    AI_ASR_MODEL = os.getenv("AI_ASR_MODEL", "Qwen/Qwen3-ASR-1.7B")
     ASR_MAX_BYTES = _int("ASR_MAX_BYTES", 8 * 1024 * 1024)   # 单段音频上限（解码后）
     ASR_PER_IP_PER_MIN = _int("ASR_PER_IP_PER_MIN", 40)      # 3 秒一片，放得宽一些
     ASR_SESSION_TTL = _int("ASR_SESSION_TTL", 300)           # 会话 5 分钟不用就丢

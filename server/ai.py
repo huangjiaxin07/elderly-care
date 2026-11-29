@@ -18,11 +18,16 @@ import urllib.error
 import urllib.request
 import uuid
 
+import audio_transcode
 import config
 
 
 class AiError(Exception):
     """调用失败。调用方要么降级，要么把错误透给前端。"""
+
+
+class AudioFormatError(AiError):
+    """音频本身有问题（格式不支持、损坏、过大），属于用户可修正的错误。"""
 
 
 def _key():
@@ -249,6 +254,13 @@ def asr(audio_bytes, audio_format="webm", model=None, timeout=None):
         raise AiError("音频为空")
 
     ext = (audio_format or "webm").lower().lstrip(".")
+    # 手机录音（m4a/mp4/aac/amr）先转 mp3：Qwen3-ASR 收到 m4a 会直接 500
+    if audio_transcode.needed(ext):
+        try:
+            audio_bytes = audio_transcode.to_mp3(audio_bytes, ext)
+        except audio_transcode.TranscodeError as error:
+            raise AudioFormatError(str(error))
+        ext = "mp3"
     content_type = ASR_CONTENT_TYPES.get(ext, "application/octet-stream")
     boundary = "----yinling" + uuid.uuid4().hex
 

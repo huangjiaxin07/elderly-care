@@ -62,6 +62,8 @@ def transcribe():
 
     try:
         result = ai.asr(payload, audio_format=audio_format)
+    except ai.AudioFormatError as error:
+        raise ApiError(1001, str(error))
     except ai.AiError as error:
         raise ApiError(1099, "语音识别失败，请再说一次", detail=str(error)[:200])
 

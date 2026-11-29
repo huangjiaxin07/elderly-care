@@ -142,6 +142,11 @@ def analyze_voice():
                "elapsed_ms": timer.ms()}
         try:
             result = ai.asr(payload, audio_format=audio_format)
+        except ai.AudioFormatError as error:
+            yield {"type": "fallback", "reason": "audio_format",
+                   "detail": str(error)[:200], "elapsed_ms": timer.ms()}
+            yield {"type": "done", "elapsed_ms": timer.ms()}
+            return
         except ai.AiError as error:
             yield {"type": "fallback", "reason": "asr_error",
                    "detail": str(error)[:200], "elapsed_ms": timer.ms()}

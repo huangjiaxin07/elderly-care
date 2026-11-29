@@ -1,4 +1,4 @@
-# 前端对接说明 · 新增接口（图像 / 语音 / 实时语音 / 告诉家人）
+﻿# 前端对接说明 · 新增接口（图像 / 语音 / 实时语音 / 告诉家人）
 
 > 适用版本：2026-11-27
 > 旧接口 `/api/analyze`、`/api/tts` **保持不变**，老代码不用改。
@@ -48,7 +48,7 @@
 | `context` | RAG 检索完成，带命中的骗术 id |
 | `hint` | 增量一句话结论，逐字追加显示 |
 | `result` | 完整结构，`detail` 渲染卡片（含 `actions` 行动清单） |
-| `fallback` | 降级（`reason`: `ai_error` / `bad_json` / `asr_error` / `asr_empty`） |
+| `fallback` | 降级（`reason`: `ai_error` / `bad_json` / `asr_error` / `asr_empty` / `audio_format`） |
 | `done` | 结束 |
 
 ---
@@ -91,7 +91,9 @@ data: {"type":"done","elapsed_ms":6200}
 { "audio": "<base64>", "format": "webm" }
 ```
 
-`format` 支持 `webm` / `ogg` / `wav` / `mp3` / `m4a` / `mp4`；单段解码后 ≤ 8MB。
+`format` 支持 `webm` / `ogg` / `wav` / `mp3` / `m4a` / `mp4` / `aac` / `amr`；单段解码后 ≤ 8MB。
+其中 **m4a / mp4 / aac / amr 会在服务端自动转成 mp3** 再识别（手机录音常见格式，直接送模型会失败）。
+音频损坏或格式不支持时返回 `1001`，`msg` 是「音频打不开，可能已经损坏，请重新录一段或换个文件」。
 
 ### 响应（SSE）
 
