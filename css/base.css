@@ -1793,3 +1793,39 @@ dialog.modal[open] {
     background: transparent;
   }
 }
+
+
+/* ===== 2026-12 适老化改版（全局） ===== */
+html[data-font="normal"] { font-size: 18px; }
+html[data-font="large"] { font-size: 20px; }
+html[data-font="xlarge"] { font-size: 23px; }
+body { line-height: 1.7; }
+:root { --ink-soft: #3d4b43; --ink-faint: #4d5a52; }
+.btn, .tool-button, .nav-link, .display-toggle, .icon-btn { min-height: 56px; }
+
+/* 底部固定求助按钮 */
+.emergency-fab { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 255;
+  display: inline-flex; align-items: center; gap: .45rem; padding: .75rem 1.5rem; min-height: 60px;
+  border-radius: 999px; background: #b4382b; color: #fff; font-size: 1.12rem; font-weight: 800;
+  text-decoration: none; box-shadow: 0 10px 24px -10px rgba(120,20,10,.6); white-space: nowrap; }
+.emergency-fab:hover, .emergency-fab:focus-visible { background: #9c2d22; color: #fff; }
+.emergency-fab small { font-weight: 600; font-size: .85rem; opacity: .92; }
+.emergency-fab [data-icon] { font-size: 1.3rem; }
+.voice-toggle { bottom: 92px !important; }
+body { padding-bottom: 96px; }
+
+/* 移动端底部标签栏 */
+.tabbar { display: none; }
+@media (max-width: 760px) {
+  .tabbar { display: grid; grid-template-columns: repeat(3, 1fr); position: fixed; left: 0; right: 0; bottom: 0;
+    z-index: 270; background: var(--surface); border-top: 2px solid var(--line-strong);
+    padding-bottom: env(safe-area-inset-bottom); }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem;
+    min-height: 60px; color: var(--ink); text-decoration: none; font-size: .86rem; font-weight: 700; }
+  .tabbar a[aria-current="page"] { color: var(--brand); }
+  .tabbar-icon { font-size: 1.4rem; line-height: 1; }
+  .emergency-fab { left: auto; right: 12px; transform: none; bottom: 72px; padding: .6rem 1rem; min-height: 52px; font-size: 1rem; }
+  .emergency-fab small { display: none; }
+  .voice-toggle { display: none !important; }
+  body { padding-bottom: 130px; }
+}

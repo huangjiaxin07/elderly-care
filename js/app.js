@@ -70,6 +70,7 @@
     "external": '<path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
     "copy": '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
     "share": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
+    "camera": '<path d="M4 8h3l1.5-2.6h7L17 8h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13.5" r="3.2"/>',
     "mic": '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/>',
     "trash": '<path d="M4 7h16M9 7V4h6v3M6.5 7l.8 13h9.4l.8-13"/><path d="M10 11v5M14 11v5"/>',
     "edit": '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/>',
@@ -1002,12 +1003,44 @@
     });
   }
 
+  function injectEmergencyFab() {
+    if (document.querySelector(".emergency-fab")) return;
+    const link = document.createElement("a");
+    link.className = "emergency-fab";
+    link.href = "tel:96110";
+    link.setAttribute("aria-label", "一键求助：拨打 96110 反诈专线");
+    link.innerHTML = '<span data-icon="phone-call"></span><span>一键求助</span><small>96110</small>';
+    document.body.appendChild(link);
+    hydrateIcons(link);
+  }
+
+  function injectTabbar() {
+    if (document.querySelector(".tabbar")) return;
+    const path = location.pathname.replace(/\/$/, "") || "/";
+    const items = [
+      { href: "/fraud", label: "帮我看看消息", icon: "search-shield", match: "/fraud" },
+      { href: "/services#emergency", label: "求助", icon: "siren", match: "/services" },
+      { href: "/profile", label: "我的", icon: "user", match: "/profile" },
+    ];
+    const nav = document.createElement("nav");
+    nav.className = "tabbar";
+    nav.setAttribute("aria-label", "底部导航");
+    nav.innerHTML = items.map((item) => {
+      const current = path === item.match || path.startsWith(item.match + "/");
+      return `<a href="${item.href}"${current ? ' aria-current="page"' : ""}><span class="tabbar-icon" data-icon="${item.icon}"></span><span>${item.label}</span></a>`;
+    }).join("");
+    document.body.appendChild(nav);
+    hydrateIcons(nav);
+  }
+
   function init() {
     applySettings();
     hydrateIcons();
     injectDisplayDialog();
     injectContactDialog();
     injectVoiceToggle();
+    injectEmergencyFab();
+    injectTabbar();
     hydrateIcons();
     bindDialogs();
     bindSpeechButtons();

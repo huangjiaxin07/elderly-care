@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f5f0e5" />
-  <meta name="description" content="银龄无诈是为长辈设计的数字助老平台:大字模式、便民办事步骤、AI 反诈识别，让数字生活更简单、更安心。" />
+  <meta name="description" content="银龄无诈：把可疑短信、微信交给它，AI 帮您看看是不是骗人的，再告诉您下一步怎么做。" />
   <title>银龄无诈 · 数字生活，有人帮</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/css/base.css" />
@@ -45,10 +45,8 @@
       </a>
 
       <nav class="site-nav" id="siteNav" aria-label="主导航">
-        <a class="nav-link" href="/" aria-current="page">首页</a>
-        <a class="nav-link" href="/fraud">反诈检测</a>
-        <a class="nav-link" href="/services">便民服务</a>
-        <a class="nav-link" href="/learn">手机课堂</a>
+        <a class="nav-link" href="/fraud">帮我看看消息</a>
+        <a class="nav-link" href="/services#emergency">求助</a>
         <a class="nav-link" href="/profile">我的</a>
       </nav>
 
@@ -72,31 +70,34 @@
     <!-- 首屏 -->
     <section class="hero">
       <div class="container hero-inner">
-        <div class="hero-copy">
-          <p class="hero-greeting" id="heroGreeting">
-            <span class="greeting-sun" aria-hidden="true"><span data-icon="sun"></span></span>
-            <span>早上好，欢迎回来。</span>
-          </p>
-          <h1>数字生活，<br /><span class="hero-accent">有人帮，更安心。</span></h1>
-          <p class="hero-lead">
-            银龄无诈为长辈准备了更大的字、更清楚的步骤，还有一位会看可疑消息的 AI 帮手。复杂的事，我们陪您慢慢来。
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="/fraud">
-              <span class="btn-icon" data-icon="search-shield"></span>
-              帮我看看可疑消息
-              <span class="btn-arrow" data-icon="arrow-right"></span>
+        <div class="hero-copy hero-copy-tool">
+          <p class="hero-kicker">银龄无诈 · 帮长辈看清可疑消息</p>
+          <h1 class="hero-title-compact">可疑消息，先别急着回。</h1>
+          <p class="hero-lead">把收到的短信、微信聊天或截图交给我，我用大白话告诉您：是不是骗人的，现在该怎么做。</p>
+
+          <a class="btn btn-primary btn-xl hero-main-cta" href="/fraud">
+            <span class="btn-icon" data-icon="search-shield"></span>
+            把短信、微信发给我看看
+            <span class="btn-arrow" data-icon="arrow-right"></span>
+          </a>
+
+          <div class="input-paths" role="group" aria-label="三种把消息交给我们的办法">
+            <a class="input-path" href="/fraud?mode=voice">
+              <span class="input-path-icon"><span data-icon="mic"></span></span>
+              <span class="input-path-text"><strong>念给我听</strong><small>按住直接说，不用打字</small></span>
             </a>
-            <a class="btn btn-secondary btn-lg" href="/learn">
-              <span class="btn-icon" data-icon="book-open"></span>
-              先学一个小技巧
+            <a class="input-path" href="/fraud?mode=image">
+              <span class="input-path-icon"><span data-icon="camera"></span></span>
+              <span class="input-path-text"><strong>拍下来 / 传截图</strong><small>拍张照片就行</small></span>
+            </a>
+            <a class="input-path" href="/fraud?mode=text">
+              <span class="input-path-icon"><span data-icon="message"></span></span>
+              <span class="input-path-text"><strong>粘贴文字</strong><small>长按复制，贴过来</small></span>
             </a>
           </div>
-          <ul class="trust-list" aria-label="平台特点">
-            <li><span data-icon="lock"></span>AI 辅助判断，内容仅用于本次判断</li>
-            <li><span data-icon="type"></span>大字大按钮，看得清</li>
-            <li><span data-icon="volume"></span>随时可以读给您听</li>
-          </ul>
+
+          <p class="hero-learn-link"><a href="/learn">先学一个小技巧<span data-icon="arrow-right"></span></a></p>
+          <p class="hero-privacy-note"><span data-icon="lock"></span>记录只保存在这台设备上，最多 6 条，可随时清空。</p>
         </div>
 
         <div class="hero-visual" aria-label="银龄无诈安心守护功能预览">
@@ -377,8 +378,8 @@
           <div class="trust-grid">
             <div class="trust-item">
               <span class="trust-icon" data-icon="lock"></span>
-              <h3>内容不留存</h3>
-              <p>识别内容仅用于本次判断，不保存、不用于其他用途。</p>
+              <h3>只存在你的设备上</h3>
+              <p>识别记录只保存在这台设备里，最多 6 条，可随时清空；内容只用于这一次识别。</p>
             </div>
             <div class="trust-item">
               <span class="trust-icon" data-icon="type"></span>
@@ -418,7 +419,7 @@
             <small>数字生活，有人帮</small>
           </span>
         </a>
-        <p class="footer-tagline">为长辈设计的数字助老平台。大字、慢一点、说清楚，是我们做每一件事的起点。</p>
+        <p class="footer-tagline">为长辈准备的公益数字助老服务。大字、慢一点、说清楚，是我们做每一件事的起点。</p>
       </div>
       <div>
         <h3 class="footer-heading">常用入口</h3>

@@ -1753,3 +1753,30 @@
     font-size: 0.9rem;
   }
 }
+
+
+/* ===== 2026-12 结果卡：结论即指令 ===== */
+.verdict-panel { margin-top: 1.1rem; padding: 1rem 1.2rem; border-radius: 20px; border: 2px solid var(--line-strong); background: var(--surface); }
+.verdict-high { border-color: var(--danger); background: var(--danger-soft); }
+.verdict-medium { border-color: var(--warn); background: var(--warn-soft); }
+.verdict-main { display: flex; align-items: center; gap: .7rem; font-size: 1.5rem; font-weight: 800; line-height: 1.3; }
+.verdict-high .verdict-main { color: var(--danger-dark); }
+.verdict-medium .verdict-main { color: var(--warn); }
+.verdict-mark { display: inline-grid; place-items: center; flex: none; width: 2.3rem; height: 2.3rem;
+  border-radius: 50%; background: var(--danger); color: #fff; font-weight: 900; font-size: 1.45rem; }
+.verdict-low .verdict-mark, .verdict-none .verdict-mark { background: var(--safe); }
+.verdict-sub { margin-top: .4rem; font-size: 1.05rem; color: var(--ink); }
+.verdict-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: .9rem; }
+.verdict-btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 58px;
+  padding: .7rem 1.1rem; border-radius: 14px; font-size: 1.1rem; font-weight: 700; text-decoration: none;
+  cursor: pointer; border: 2px solid var(--brand); background: var(--brand); color: #fff; }
+.verdict-share { background: var(--surface); color: var(--brand); }
+.verdict-high .verdict-call { background: var(--danger); border-color: var(--danger); }
+.verdict-medium .verdict-call { background: var(--warn); border-color: var(--warn); }
+.result-complete.is-local { background: var(--warn-soft); color: var(--warn); }
+.local-engine-note { margin-top: .5rem; font-size: .95rem; color: var(--warn); font-weight: 600; }
+.tool-button.is-hinted { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .verdict-main { font-size: 1.3rem; }
+  .verdict-btn { flex: 1 1 100%; }
+}

@@ -650,14 +650,14 @@
 
     let summary = "";
     if (level === "high") {
-      summary = `AI 找到了 ${findings.length} 处常见诈骗信号，最明显的是“${topTitle}”。对方可能在催您做决定，请先停止转账、点击链接或提供验证码。`;
+      summary = `本地规则找到了 ${findings.length} 处常见诈骗信号，最明显的是“${topTitle}”。对方可能在催您做决定，请先停止转账、点击链接或提供验证码。`;
     } else if (level === "medium") {
       summary = `这条消息里有 ${findings.length} 处需要留意的地方，例如“${topTitle}”。先别按对方说的做，通过官方渠道或家人核实一下。`;
     } else if (level === "low") {
       summary = `这条消息里有少量可疑特征，例如“${topTitle}”。不一定是诈骗，但涉及钱和验证码时，最好先核实。`;
     } else {
       summary =
-        "没有匹配到常见的诈骗话术。不过，AI 识别不能代替您的判断：只要涉及转账、验证码或陌生链接，都请先和家人或 96110 核实。";
+        "没有匹配到常见的诈骗话术。不过，本地规则不能代替您的判断：只要涉及转账、验证码或陌生链接，都请先和家人或 96110 核实。";
     }
 
     const actions = buildActions(level, findings);

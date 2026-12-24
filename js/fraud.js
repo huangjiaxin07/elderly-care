@@ -72,6 +72,11 @@
       evidence: []
     }));
 
+    // AI 新版会返回 actions[]（2–4 条可照做的短句），旧的只返回 advice，两者都兼容
+    const actionList = Array.isArray(ai.actions) && ai.actions.length
+      ? ai.actions.slice(0, 4).map((item) => String(item).trim()).filter(Boolean)
+      : (ai.advice ? [ai.advice] : []);
+
     return {
       headline: ai.hint,
       summary: ai.hint,
@@ -79,10 +84,11 @@
       label: levelMap[ai.level] ?? "未知风险",
       score: ai.score,
       findings: findings,
-      actions: ai.advice ? [ai.advice] : [],
+      actions: actionList,
       text: text,
       highlights: [],
-      mantra: "凡是要求转账的，先挂断再核实。"
+      mantra: "凡是要求转账的，先挂断再核实。",
+      engine: "ai",
     };
   }
 
@@ -256,6 +262,8 @@
         local = null;
       }
       if (local && local.valid) {
+        local.engine = "local";          // 明确标注：这次不是 AI 判断
+        local.source = "local";
         currentResult = local;
         renderResult(local);
         saveHistory(local);
@@ -284,6 +292,17 @@
     const card = $("#resultCard");
     if (!card) return;
     const findingCount = result.findings.length;
+    const isLocal = result.engine === "local";
+    const calm = result.level === "low" || result.level === "none";
+    const engineLabel = isLocal ? "本地规则判断" : "AI 分析完成";
+    const engineIcon = isLocal ? "info" : "check-circle";
+    const verdictMap = {
+      high: { mark: "!", text: "这条是骗人的！", sub: "别点里面的链接，也别回电话。" },
+      medium: { mark: "!", text: "这条要当心，先别操作。", sub: "别点里面的链接，也别回电话。" },
+      low: { mark: "✓", text: "暂时没发现明显问题。", sub: "只要涉及转账、要密码，就先停下来核实。" },
+      none: { mark: "✓", text: "暂时没发现明显问题。", sub: "只要涉及转账、要密码，就先停下来核实。" },
+    };
+    const verdict = verdictMap[result.level] || verdictMap.low;
     const severityText = {
       high: "高度可疑",
       medium: "值得留意",
@@ -314,7 +333,7 @@
                 <div class="finding-card-content">
                   <div class="finding-title-row">
                     <h4>${NY.escapeHTML(finding.title)}</h4>
-                    <span class="finding-severity ${finding.severity}">${severityText[finding.severity] || "值得留意"}</span>
+                    ${calm ? "" : `<span class="finding-severity ${finding.severity}">${severityText[finding.severity] || "值得留意"}</span>`}
                   </div>
                   <p>${NY.escapeHTML(finding.explain)}</p>
                   ${evidence}
@@ -358,10 +377,10 @@
             <span class="risk-badge risk-${result.level}">
               <span data-icon="${RISK_ICONS[result.level]}"></span>${result.label}
             </span>
-            <span class="result-complete"><span data-icon="check-circle"></span>AI 分析完成</span>
+            <span class="result-complete${isLocal ? " is-local" : ""}"><span data-icon="${engineIcon}"></span>${engineLabel}</span>
           </div>
+          ${isLocal ? `<p class="local-engine-note"><span data-icon="info"></span>这次是本地规则判断，没有调用 AI。结果可能不如 AI 细致，请当作参考。</p>` : ""}
           <h2 class="result-heading" id="resultHeading" tabindex="-1">${NY.escapeHTML(result.headline)}</h2>
-          <p class="result-summary-text">${NY.escapeHTML(result.summary)}</p>
           <div class="result-actions">
             <button class="btn btn-primary btn-sm" type="button" data-result-read>
               <span class="btn-icon" data-icon="volume"></span>读给我听
@@ -373,6 +392,14 @@
               <span class="btn-icon" data-icon="refresh"></span>重新识别
             </button>
           </div>
+        </div>
+      </div>
+      <div class="verdict-panel verdict-${result.level}">
+        <p class="verdict-main"><span class="verdict-mark" aria-hidden="true">${verdict.mark}</span><span>${verdict.text}</span></p>
+        <p class="verdict-sub">${verdict.sub}</p>
+        <div class="verdict-actions">
+          <a class="verdict-btn verdict-call" href="tel:96110"><span data-icon="phone-call"></span>现在就打 96110 核实</a>
+          <button class="verdict-btn verdict-share" type="button" data-result-share><span data-icon="share"></span>告诉家人</button>
         </div>
       </div>
       <div class="result-mantra">
@@ -402,8 +429,8 @@
             <div class="findings-head">
               <span class="result-step">01</span>
               <div>
-                <h3>${findingCount ? "AI 发现的可疑点" : "AI 检查了什么"}</h3>
-                <p>${findingCount ? `一共发现 ${findingCount} 处，按重要程度排列。` : "没有匹配到常见骗术特征，请仍保持谨慎。"}</p>
+                <h3>${findingCount ? (calm ? "为什么这样判断" : (isLocal ? "本地规则发现的可疑点" : "AI 发现的可疑点")) : (isLocal ? "本地规则检查了什么" : "AI 检查了什么")}</h3>
+                <p>${findingCount ? (calm ? "下面是判断的依据，不是可疑点。" : `一共发现 ${findingCount} 处，按重要程度排列。`) : "没有匹配到常见骗术特征，请仍保持谨慎。"}</p>
               </div>
             </div>
             <div class="findings-list">${findingsHtml}</div>
@@ -565,86 +592,164 @@
       }, 120);
     }
   }
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const value = String(reader.result || "");
+        resolve(value.slice(value.indexOf(",") + 1));
+      };
+      reader.onerror = () => reject(new Error("读取录音失败"));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  // 语音输入：走服务端 /api/asr（每 3 秒一片 + session_id 累加）。
+  // 浏览器自带的 SpeechRecognition 在国内 / 华为 / iPhone 上大多不可用，所以不再用它。
   function initVoiceInput() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const button = $("#voiceInputBtn");
     const label = $("#voiceBtnLabel");
     const status = $("#voiceStatus");
-    if (!SpeechRecognition) {
-      if (button) {
-        button.classList.add("is-unavailable");
-        button.setAttribute("title", "当前浏览器不支持语音输入");
-      }
-      if (label) label.textContent = "语音输入（不可用）";
+    if (!button || !label) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      button.classList.add("is-unavailable");
+      label.textContent = "语音输入（请用系统浏览器打开）";
       return;
     }
-    const resetVoice = () => {
-      isListening = false;
-      if (button) {
-        button.classList.remove("is-listening");
-        button.setAttribute("aria-pressed", "false");
+
+    let recorder = null;
+    let stream = null;
+    let chunks = [];
+    let sessionId = null;
+    let busy = false;
+    let stopping = false;
+    let baseText = "";
+
+    function setListening(on) {
+      isListening = on;
+      button.classList.toggle("is-listening", on);
+      button.setAttribute("aria-pressed", String(on));
+      label.textContent = on ? "正在听…点我停止" : "语音输入";
+    }
+
+    function pickMime() {
+      const list = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+      for (const type of list) {
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type)) return type;
       }
-      if (label) label.textContent = "语音输入";
-      if (status) status.textContent = "";
-    };
-    button.addEventListener("click", () => {
+      return "";
+    }
+
+    function formatOf(mime) {
+      if (mime.indexOf("mp4") >= 0) return "m4a";
+      if (mime.indexOf("ogg") >= 0) return "ogg";
+      return "webm";
+    }
+
+    async function postAudio(blob, final) {
+      const payload = final
+        ? { final: true, session_id: sessionId }
+        : { audio: await blobToBase64(blob), format: formatOf(recorder ? recorder.mimeType : "webm"), session_id: sessionId };
+      const res = await fetch("/api/asr", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => null);
+      if (!data || data.status !== 0) throw new Error((data && data.msg) || "语音识别失败，请再说一遍");
+      if (data.session_id) sessionId = data.session_id;
+      if (!final && data.text) {
+        const input = $("#messageInput");
+        if (input) {
+          input.value = (baseText ? baseText + "\n" : "") + data.text;
+          updateCharCount();
+        }
+      }
+      return data;
+    }
+
+    async function drain() {
+      if (busy) return;
+      busy = true;
+      try {
+        while (chunks.length) {
+          const blob = chunks.shift();
+          try {
+            await postAudio(blob, false);
+            if (status) status.textContent = "正在听…说完再点一下按钮。";
+          } catch (error) {
+            if (status) status.textContent = error.message || "有一段没听清，请大声一点再说。";
+          }
+        }
+        if (stopping && recorder && recorder.state === "inactive") {
+          try {
+            await postAudio(null, true);
+          } catch (error) {
+            /* 收尾失败不影响已经识别出的文字 */
+          }
+          setListening(false);
+          stopping = false;
+          if (status) status.textContent = "已经停止。可以核对一下文字，再点「开始 AI 识别」。";
+        }
+      } finally {
+        busy = false;
+        if (chunks.length) drain();
+      }
+    }
+
+    button.addEventListener("click", async () => {
       if (isListening) {
+        stopping = true;
+        label.textContent = "正在停止…";
         try {
-          speechRecognition.stop();
+          if (recorder && recorder.state !== "inactive") recorder.stop();
         } catch (error) {
           /* 已停止 */
         }
         return;
       }
-      voiceBaseText = $("#messageInput").value.trim();
-      speechRecognition = new SpeechRecognition();
-      speechRecognition.lang = "zh-CN";
-      speechRecognition.continuous = false;
-      speechRecognition.interimResults = true;
-      speechRecognition.maxAlternatives = 1;
-      speechRecognition.onstart = () => {
-        isListening = true;
-        button.classList.add("is-listening");
-        button.setAttribute("aria-pressed", "true");
-        label.textContent = "正在听…点击停止";
-        status.textContent = "请慢慢说，说完会自动停止。";
-      };
-      speechRecognition.onresult = (event) => {
-        let finalText = "";
-        let interimText = "";
-        for (let index = 0; index < event.results.length; index += 1) {
-          const transcript = event.results[index][0].transcript;
-          if (event.results[index].isFinal) finalText += transcript;
-          else interimText += transcript;
-        }
-        const transcript = (finalText + interimText).trim();
-        const input = $("#messageInput");
-        if (input) {
-          input.value = `${voiceBaseText}${voiceBaseText && transcript ? "\n" : ""}${transcript}`;
-          updateCharCount();
-        }
-      };
-      speechRecognition.onerror = (event) => {
-        const message =
-          event.error === "not-allowed"
-            ? "没有获得麦克风权限，请在浏览器里允许后重试。"
-            : event.error === "no-speech"
-              ? "没有听见声音，请靠近一点再说。"
-              : "语音输入没有成功，请再试一次。";
-        status.textContent = message;
+      if (stopping) return;
+      chunks = [];
+      sessionId = null;
+      baseText = ($("#messageInput") && $("#messageInput").value.trim()) || "";
+      let mime = "";
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mime = pickMime();
+        recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      } catch (error) {
+        if (stream) stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+        const message = "没有拿到麦克风权限，请在浏览器里允许后再试。";
+        if (status) status.textContent = message;
         NY.showToast(message, "error");
+        return;
+      }
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size) {
+          chunks.push(event.data);
+          drain();
+        }
       };
-      speechRecognition.onend = () => {
-        resetVoice();
+      recorder.onstop = () => {
+        if (stream) stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+        drain();
       };
       try {
-        speechRecognition.start();
+        recorder.start(3000);
       } catch (error) {
-        resetVoice();
-        NY.showToast("语音输入暂时无法启动，请稍后再试。", "error");
+        if (status) status.textContent = "语音输入暂时无法启动，请稍后再试。";
+        if (stream) stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+        return;
       }
+      setListening(true);
+      button.setAttribute("aria-pressed", "true");
+      if (status) status.textContent = "请慢慢说，说完再点一下按钮。";
     });
   }
+
   function bindResultActions() {
     const card = $("#resultCard");
     if (!card) return;
@@ -679,6 +784,108 @@
       }
     });
   }
+  function fileToCompressedBase64(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const max = 1440;
+        let w = img.naturalWidth;
+        let h = img.naturalHeight;
+        const scale = Math.min(1, max / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+        resolve(dataUrl.slice(dataUrl.indexOf(",") + 1));
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("图片打不开"));
+      };
+      img.src = url;
+    });
+  }
+
+  // 图片识别：压缩后调 /api/analyze/image（SSE，事件和文本一致）
+  async function analyzeImageFile(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type || "")) {
+      NY.showToast("请选择一张图片，截图或照片都可以。", "warm");
+      return;
+    }
+    setInputError("");
+    setAnalyzing(true);
+    const status = $("#analysisStatus");
+    const streamDom = $("#streamResult");
+    if (status) status.textContent = "正在看这张图片，请稍候…";
+    if (streamDom) streamDom.textContent = "";
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 30000);
+    try {
+      const image = await fileToCompressedBase64(file);
+      const res = await fetch("/api/analyze/image", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image }),
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error("后端接口异常 " + res.status);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+      let aiRaw = null;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let match;
+        while ((match = buffer.match(/\r?\n\r?\n/)) !== null) {
+          const frame = buffer.slice(0, match.index).trim();
+          buffer = buffer.slice(match.index + match[0].length);
+          if (!frame.startsWith("data:")) continue;
+          let evt;
+          try { evt = JSON.parse(frame.slice(5).trim()); } catch (error) { continue; }
+          if (evt.type === "hint" && streamDom) streamDom.textContent += evt.text;
+          else if (evt.type === "result") aiRaw = evt.detail;
+          else if (evt.type === "fallback") aiRaw = null;
+        }
+      }
+      if (!aiRaw) throw new Error("AI 没有返回可用结果");
+      const label = file.name ? "【图片】" + file.name : "【图片】";
+      const result = adaptAiResult(aiRaw, label);
+      currentResult = result;
+      renderResult(result);
+      saveHistory(result);
+      renderHistory();
+      if (status) status.textContent = `图片识别完成，结果是${result.label}，风险评分 ${result.score} 分。`;
+      if (streamDom) streamDom.textContent = "";
+      const section = $("#resultSection");
+      if (section) {
+        section.hidden = false;
+        window.setTimeout(() => {
+          const heading = $("#resultHeading");
+          if (heading) heading.focus({ preventScroll: true });
+          section.scrollIntoView({ behavior: NY.getSettings().reduceMotion ? "auto" : "smooth", block: "start" });
+        }, 60);
+      }
+      speakResultSummary(result);
+    } catch (err) {
+      console.error(err);
+      if (status) status.textContent = "图片识别没有成功。";
+      NY.showToast("图片没有识别出来，可以换成文字粘贴再试一次。", "error");
+    } finally {
+      window.clearTimeout(timeoutId);
+      if (streamDom) streamDom.textContent = "";
+      setAnalyzing(false);
+    }
+  }
+
   function init() {
     const input = $("#messageInput");
     const analyzeBtn = $("#analyzeBtn");
@@ -689,6 +896,16 @@
     const historyList = $("#historyList");
     const clearHistory = $("#clearHistoryBtn");
     const status = $("#analysisStatus");
+    const imageInput = $("#imageInput");
+    const imageBtn = $("#imageInputBtn");
+    if (imageBtn && imageInput) {
+      imageBtn.addEventListener("click", () => imageInput.click());
+      imageInput.addEventListener("change", () => {
+        const file = imageInput.files && imageInput.files[0];
+        if (file) analyzeImageFile(file);
+        imageInput.value = "";
+      });
+    }
 
     // 预加载播报音频：点下去就能出声，不等网络。
     ["recognizing", "high", "medium", "low"].forEach((name) => {
@@ -774,6 +991,16 @@
       input.value = SAMPLES[demoKey];
       updateCharCount();
       window.setTimeout(analyzeNow, 320);
+    }
+    // 首页三条输入路径带 ?mode=voice|image|text 进来：滚到对应入口并提示
+    const mode = new URLSearchParams(window.location.search).get("mode");
+    const modeTarget = mode === "voice" ? $("#voiceInputBtn") : mode === "image" ? imageBtn : mode === "text" ? input : null;
+    if (modeTarget) {
+      modeTarget.classList.add("is-hinted");
+      window.setTimeout(() => {
+        modeTarget.scrollIntoView({ behavior: NY.getSettings().reduceMotion ? "auto" : "smooth", block: "center" });
+        if (mode === "text") modeTarget.focus({ preventScroll: true });
+      }, 200);
     }
   }
   document.addEventListener("DOMContentLoaded", init);
