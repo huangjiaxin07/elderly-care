@@ -1812,7 +1812,6 @@ body { line-height: 1.7; }
 .emergency-fab small { font-weight: 600; font-size: .85rem; opacity: .92; }
 .emergency-fab [data-icon] { font-size: 1.3rem; }
 .voice-toggle { bottom: 92px !important; }
-.site-footer { padding-bottom: 160px; }
 
 /* 移动端底部标签栏 */
 .tabbar { display: none; }
@@ -1827,7 +1826,6 @@ body { line-height: 1.7; }
   .emergency-fab { left: auto; right: 12px; transform: none; bottom: 72px; padding: .6rem 1rem; min-height: 52px; font-size: 1rem; }
   .emergency-fab small { display: none; }
   .voice-toggle { display: none !important; }
-  .site-footer { padding-bottom: 130px; }
 }
 
 /* ---------- 已绑定家人与一键转发弹窗 ---------- */
