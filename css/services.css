@@ -1006,3 +1006,260 @@ a.emergency-card:hover {
     font-size: 0.9rem;
   }
 }
+
+/* ---------- 官方入口示例（截图 + 安全跳转） ---------- */
+
+.service-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  align-self: flex-start;
+  margin-top: 0.55rem;
+  padding: 0.2rem 0.55rem;
+  color: var(--brand-dark);
+  background: var(--brand-soft);
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 700;
+}
+
+.service-official {
+  margin-top: 1.4rem;
+  padding: 1.1rem 1.15rem 1.2rem;
+  background: linear-gradient(180deg, var(--brand-pale), var(--surface));
+  border: 1.5px solid var(--brand-soft);
+  border-radius: var(--radius-md);
+}
+
+.service-official-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.service-official-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.22rem 0.6rem;
+  color: var(--brand-dark);
+  background: var(--brand-soft);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.service-official .service-block-title {
+  margin-bottom: 0;
+}
+
+.service-official-intro {
+  margin-top: 0.55rem;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  line-height: 1.75;
+}
+
+.service-official-figure {
+  margin: 0.9rem 0 0;
+}
+
+.service-official-shot {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+}
+
+.service-official-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shot-pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #fffaf0;
+  background: var(--brand-dark);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 3px 12px rgba(12, 77, 62, 0.35);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.shot-pin-domain {
+  top: 11%;
+  left: 6%;
+}
+
+.shot-pin-login {
+  top: 10%;
+  right: 14%;
+}
+
+.service-official-figure figcaption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  margin-top: 0.55rem;
+  color: var(--ink-faint);
+  font-size: 0.72rem;
+  line-height: 1.65;
+}
+
+.shot-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--brand);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.service-official-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service-official-checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--ink);
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.service-official-checks b {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 0.05rem;
+  color: var(--brand-dark);
+  background: var(--brand-soft);
+  border-radius: 50%;
+  font-size: 0.68rem;
+  flex: 0 0 auto;
+}
+
+.service-official-box {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.service-official-btn {
+  width: 100%;
+  min-height: 54px;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.service-official-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+  padding: 0.65rem 0.8rem;
+  color: var(--ink);
+  background: var(--gold-soft);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 9px 9px 0;
+  font-size: 0.78rem;
+  line-height: 1.75;
+}
+
+.service-official-notice [data-icon] {
+  margin-top: 0.12rem;
+  color: var(--warn);
+  flex: 0 0 auto;
+}
+
+/* 离开前确认弹窗 */
+
+.official-exit-dialog .modal-shell {
+  padding-top: 1.8rem;
+}
+
+.official-exit-domain {
+  display: inline-block;
+  margin-top: 0.6rem;
+  padding: 0.35rem 0.75rem;
+  color: var(--brand-dark);
+  background: var(--brand-soft);
+  border-radius: 9px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  word-break: break-all;
+}
+
+.official-exit-notice {
+  margin: 1rem 0 0;
+  padding: 0.8rem 0.9rem;
+  color: var(--ink);
+  background: var(--gold-soft);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 9px 9px 0;
+  font-size: 0.86rem;
+  line-height: 1.8;
+}
+
+.official-exit-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+
+.official-exit-tip [data-icon] {
+  margin-top: 0.1rem;
+  color: var(--brand);
+  flex: 0 0 auto;
+}
+
+.official-exit-dialog .modal-actions {
+  gap: 0.6rem;
+}
+
+.official-exit-dialog .modal-actions .btn {
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .service-official {
+    padding: 0.9rem;
+  }
+
+  .service-official-btn {
+    font-size: 0.82rem;
+  }
+
+  .official-exit-dialog .modal-actions {
+    flex-direction: column;
+  }
+
+  .official-exit-dialog .modal-actions .btn {
+    width: 100%;
+    margin-left: 0;
+  }
+}

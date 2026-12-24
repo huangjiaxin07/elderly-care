@@ -7,11 +7,11 @@
   <meta name="description" content="银龄无诈便民服务：挂号、社保医保、生活缴费、打车、视频通话，用大字分步教会长辈办理常用事项，并可朗读和复制步骤。" />
   <title>便民服务 · 银龄无诈</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/css/base.css?v=20261224b" />
-  <link rel="stylesheet" href="/css/pages.css?v=20261224b" />
-  <link rel="stylesheet" href="/css/services.css?v=20261224b" />
-  <script src="/js/app.js?v=20261224b" defer></script>
-  <script src="/js/services.js?v=20261224b" defer></script>
+  <link rel="stylesheet" href="/css/base.css?v=20261224c" />
+  <link rel="stylesheet" href="/css/pages.css?v=20261224c" />
+  <link rel="stylesheet" href="/css/services.css?v=20261224c" />
+  <script src="/js/app.js?v=20261224c" defer></script>
+  <script src="/js/services.js?v=20261224c" defer></script>
 </head>
 <body data-page="services">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -220,6 +220,27 @@
         <span data-icon="close"></span>
       </button>
       <div id="serviceDialogContent"></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal official-exit-dialog" id="officialExitDialog" aria-labelledby="officialExitTitle">
+    <div class="modal-shell">
+      <button class="modal-close" type="button" data-close-dialog aria-label="关闭提示">
+        <span data-icon="close"></span>
+      </button>
+      <div class="modal-heading">
+        <p class="eyebrow">离开前，请确认</p>
+        <h2 id="officialExitTitle">即将前往官方网址</h2>
+        <p class="official-exit-domain" id="officialExitDomain"></p>
+      </div>
+      <p class="official-exit-notice" id="officialExitNotice"></p>
+      <p class="official-exit-tip"><span data-icon="shield-check"></span>打开后请再看一眼浏览器地址栏，确认是上面的官方网址，再登录或扫码。</p>
+      <div class="modal-actions">
+        <a class="btn btn-primary" id="officialExitConfirm" href="#" target="_blank" rel="noopener noreferrer">
+          <span class="btn-icon" data-icon="external"></span>确认前往官方页面
+        </a>
+        <button class="btn btn-secondary" type="button" data-close-dialog>先不去了</button>
+      </div>
     </div>
   </dialog>
 

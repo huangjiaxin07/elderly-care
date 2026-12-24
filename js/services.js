@@ -36,13 +36,31 @@
       keywords: ["医保", "余额", "消费记录", "医保卡", "电子凭证", "买药"],
       needs: ["本人身份证", "手机", "本人人脸识别"],
       steps: [
-        "打开手机应用商店，搜索“国家医保服务平台”，认准国家医保局官方 App；也可以在微信或支付宝搜索“医保电子凭证”。",
+        "打开手机应用商店，搜索“国家医保服务平台”，认准国家医保局官方 App；也可以在微信或支付宝搜索“医保电子凭证”。电脑办理可看本页下方的“认准官方入口”，直接打开国家医保服务平台登录页。",
         "按提示完成登录和实名认证。需要人脸识别时，找光线明亮的地方，按提示眨眼、张嘴。",
         "在首页找到“个人参保信息”或“医保账户”，就能看到医保余额和参保状态。",
         "点“消费记录”或“就医记录”，可以查看近期看病、买药的明细。",
         "金额有疑问，拨打参保地医保服务热线 12393，或带上身份证、医保卡到医保大厅咨询。",
       ],
       tip: "不要通过陌生人发来的“医保补贴”“账户异常”链接登录，也不要透露短信验证码。",
+      officialGuide: {
+        title: "认准官方入口 · 看图对照",
+        url: "https://fuwu.nhsa.gov.cn/nationalHallSt/#/personLogin",
+        domain: "fuwu.nhsa.gov.cn",
+        buttonLabel: "前往国家医保服务平台官方登录页",
+        notice: "将离开银龄无诈，进入官方网址 fuwu.nhsa.gov.cn。银龄无诈不会获取或保存您的账号、密码和人脸信息。",
+        screenshot: "/assets/guides/nhsa-login.png",
+        screenshotAlt: "国家医保服务平台个人登录页示例截图：顶部显示国家医保服务平台与 fuwu.nhsa.gov.cn，右上角有个人登录按钮，右侧为个人账号登录扫码区域",
+        caption: "示例截图：国家医保服务平台官方个人登录页。截图仅用于认准页面，二维码会更新，请勿直接扫码片中的二维码。",
+        pins: [
+          { pos: "domain", text: "认准 fuwu.nhsa.gov.cn" },
+          { pos: "login", text: "个人登录" },
+        ],
+        checks: [
+          "认准顶部“国家医保服务平台”和网址 fuwu.nhsa.gov.cn",
+          "点右上角“个人登录”，或按页面提示用官方 App 扫码",
+        ],
+      },
     },
   {
       id: "social-security",
@@ -254,6 +272,11 @@
           </span>
           <span class="service-title">${service.title}</span>
           <span class="service-desc">${service.summary}</span>
+          ${
+            service.officialGuide
+              ? '<span class="service-card-badge"><span data-icon="shield-check"></span>含官方入口示例</span>'
+              : ""
+          }
           <span class="service-card-footer">
             <span><span data-icon="clock"></span>${service.duration}</span>
             <span class="service-open">查看步骤<span data-icon="arrow-right"></span></span>
@@ -265,16 +288,78 @@
     NY.icons(grid);
   }
 
+  function officialGuideExtra(service) {
+    const guide = service.officialGuide;
+    if (!guide) return "";
+    return ` 官方入口：${guide.url}。${guide.notice}`;
+  }
+
   function serviceSpeech(service) {
     return `${service.title}。先准备：${service.needs.join("、")}。${service.steps
       .map((step, index) => `第${index + 1}步，${step}`)
-      .join(" ")} 温馨提示：${service.tip}`;
+      .join(" ")} 温馨提示：${service.tip}${officialGuideExtra(service)}`;
   }
 
   function serviceCopyText(service) {
     return `【银龄无诈 · ${service.title}】\n\n需要准备：${service.needs.join("、")}\n\n步骤：\n${service.steps
       .map((step, index) => `${index + 1}. ${step}`)
-      .join("\n")}\n\n温馨提醒：${service.tip}`;
+      .join("\n")}\n\n温馨提醒：${service.tip}${
+      service.officialGuide
+        ? `\n\n官方入口：${service.officialGuide.url}\n${service.officialGuide.notice}`
+        : ""
+    }`;
+  }
+
+  function renderOfficialGuide(guide) {
+    if (!guide) return "";
+    const checks = (guide.checks || [])
+      .map((item, index) => `<li><b>${index + 1}</b><span>${item}</span></li>`)
+      .join("");
+    const pins = (guide.pins || [])
+      .map((pin, index) => `<span class="shot-pin shot-pin-${pin.pos}" title="${pin.text}" aria-hidden="true"><b>${index + 1}</b></span>`)
+      .join("");
+    return `
+      <div class="service-official" id="serviceOfficialGuide">
+        <div class="service-official-head">
+          <span class="service-official-badge"><span data-icon="shield-check"></span>官方入口示例</span>
+          <h3 class="service-block-title"><span>3</span>${guide.title}</h3>
+        </div>
+        <p class="service-official-intro">先对照下面的示例截图，认准官方网址和登录位置，再点按钮前往。</p>
+        <figure class="service-official-figure">
+          <div class="service-official-shot">
+            <img src="${guide.screenshot}" alt="${guide.screenshotAlt}" loading="lazy" />
+            ${pins}
+          </div>
+          <figcaption>
+            <span>${guide.caption}</span>
+            <a class="shot-zoom" href="${guide.screenshot}" target="_blank" rel="noopener noreferrer">
+              <span data-icon="external"></span>点这里放大图片
+            </a>
+          </figcaption>
+        </figure>
+        ${checks ? `<ul class="service-official-checks">${checks}</ul>` : ""}
+        <div class="service-official-box">
+          <a class="btn btn-primary service-official-btn" href="${guide.url}" target="_blank" rel="noopener noreferrer" data-official-link>
+            <span class="btn-icon" data-icon="external"></span>${guide.buttonLabel}
+          </a>
+          <p class="service-official-notice"><span data-icon="lock"></span>${guide.notice}</p>
+        </div>
+      </div>`;
+  }
+
+  function openOfficialExitDialog(guide) {
+    const dialog = $("#officialExitDialog");
+    if (!dialog) {
+      window.open(guide.url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    const domain = $("#officialExitDomain");
+    const notice = $("#officialExitNotice");
+    const confirm = $("#officialExitConfirm");
+    if (domain) domain.textContent = guide.domain;
+    if (notice) notice.textContent = guide.notice;
+    if (confirm) confirm.setAttribute("href", guide.url);
+    NY.openDialog(dialog);
   }
 
   function openService(id) {
@@ -325,6 +410,8 @@
           </ol>
         </div>
 
+        ${renderOfficialGuide(service.officialGuide)}
+
         <div class="service-tip">
           <span data-icon="alert-circle"></span>
           <p><strong>防骗提醒：</strong>${service.tip}</p>
@@ -358,6 +445,14 @@
     content.querySelector("[data-service-copy]").addEventListener("click", () => {
       NY.copyText(serviceCopyText(service));
     });
+
+    const officialLink = content.querySelector("[data-official-link]");
+    if (officialLink && service.officialGuide) {
+      officialLink.addEventListener("click", (event) => {
+        event.preventDefault();
+        openOfficialExitDialog(service.officialGuide);
+      });
+    }
 
     NY.openDialog(dialog);
 
@@ -462,6 +557,14 @@
       state.currentService = null;
       if (window.location.hash) updateUrlWithoutHash();
     });
+
+    const exitConfirm = $("#officialExitConfirm");
+    if (exitConfirm) {
+      exitConfirm.addEventListener("click", () => {
+        const exitDialog = $("#officialExitDialog");
+        if (exitDialog && exitDialog.open) exitDialog.close();
+      });
+    }
 
     bindFilters();
     renderServices();
