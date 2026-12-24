@@ -114,33 +114,64 @@
     }
   }
 
+  function escapeText(value) {
+    return NY.escapeHTML ? NY.escapeHTML(value) : String(value || "");
+  }
+
   function updateContact() {
     const settings = NY.getSettings();
+    const contacts = typeof NY.getContacts === "function" ? NY.getContacts() : [];
+    const primary = contacts.find((item) => item.primary) || contacts[0] || null;
     const name = $("#contactDisplayName");
     const relation = $("#contactDisplayRelation");
     const phone = $("#contactDisplayPhone");
     const avatar = $("#contactAvatar");
     const call = $("#profileContactCall");
+    const bound = $("#contactBoundList");
 
-    if (name) name.textContent = settings.contactName || "还没有设置";
+    if (name) name.textContent = primary ? primary.name : "还没有设置";
     if (relation) {
-      relation.textContent = settings.contactName
-        ? settings.contactRelation || "亲友"
+      relation.textContent = primary
+        ? `${primary.relation || "亲友"}${contacts.length > 1 ? ` · 共 ${contacts.length} 位家人` : ""}`
         : "建议设置一位子女或亲友";
     }
     if (phone) {
-      phone.textContent = settings.contactPhone || "号码只保存在本机";
+      phone.textContent = primary ? primary.phone : "号码只保存在本机";
     }
-    if (avatar) avatar.textContent = firstChar(settings.contactName, "家");
+    if (avatar) avatar.textContent = firstChar(primary ? primary.name : "", "家");
     if (call) {
       call.setAttribute(
         "aria-label",
-        settings.contactPhone ? `拨打 ${settings.contactName || "家人"} 的电话` : "设置亲情联系人电话"
+        primary ? `拨打 ${primary.name} 的电话` : "设置亲情联系人电话"
       );
-      call.innerHTML = settings.contactPhone
-        ? '<span class="btn-icon" data-icon="phone"></span>拨打电话'
+      call.innerHTML = primary
+        ? '<span class="btn-icon" data-icon="phone"></span>拨打默认家人'
         : '<span class="btn-icon" data-icon="edit"></span>设置电话';
       NY.icons(call);
+    }
+    if (bound) {
+      if (!contacts.length) {
+        bound.hidden = true;
+        bound.innerHTML = "";
+        return;
+      }
+      bound.hidden = false;
+      bound.innerHTML =
+        `<p class="contact-bound-title">已绑定 ${contacts.length} 位家人</p>` +
+        contacts
+          .map((item) => `
+            <div class="contact-bound-item${item.primary ? " is-primary" : ""}">
+              <span class="contact-bound-avatar" aria-hidden="true">${escapeText(Array.from(item.name)[0] || "家")}</span>
+              <div class="contact-bound-copy">
+                <strong>${escapeText(item.name)}${item.primary ? "<small>默认</small>" : ""}</strong>
+                <span>${escapeText(item.relation)} · ${escapeText(item.phone)}</span>
+              </div>
+              <a class="contact-bound-call" href="tel:${escapeText(item.phone)}" aria-label="拨打 ${escapeText(item.name)} 的电话">
+                <span data-icon="phone"></span>
+              </a>
+            </div>`)
+          .join("");
+      NY.icons(bound);
     }
   }
 

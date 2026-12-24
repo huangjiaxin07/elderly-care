@@ -486,12 +486,45 @@
     const actions = result.actions.map((action, index) => `第${index + 1},${action}`).join(" ");
     return `识别结果是${result.label}，风险评分${result.score}分。${result.summary}${findings}${actions} 记住一句话：${result.mantra}`;
   }
+  // 与服务端 POST /api/share 的入参保持一致；断网时由本地文案兜底
+  function buildSharePayload(result) {
+    const actions = (result.actions || []).slice(0, 4).map((item) => String(item).trim()).filter(Boolean);
+    return {
+      level: result.level,
+      score: Number(result.score) || 0,
+      hint: result.summary || result.headline || "",
+      reasons: (result.findings || []).map((finding) => finding.title).filter(Boolean).slice(0, 6),
+      actions,
+      advice: actions.length ? "" : (result.summary || ""),
+      mantra: result.mantra || "",
+      preview: String(result.text || "").replace(/\s+/g, " ").trim().slice(0, 120),
+      sender_name: String(NY.getSettings().name || "").slice(0, 20),
+    };
+  }
+
   function buildShareText(result) {
-    const findings = result.findings.length
-      ? `\n可疑点:${result.findings.map((finding) => finding.title).join("、")}`
-      : "\n可疑点:暂未发现常见骗术特征";
-    const actions = result.actions.map((action, index) => `${index + 1}. ${action}`).join("\n");
-    return `【银龄无诈 · AI 反诈识别】\n风险:${result.label}（风险分 ${result.score}/100)\n${result.summary}${findings}\n\n建议这样做：\n${actions}\n\n${result.mantra}\n\n（识别结果仅供参考，遇到转账请先核实或拨打 96110。）`;
+    const lines = ["【银龄无诈】我收到一条可疑消息，想请你帮我看看。", ""];
+    lines.push(`结论：${result.label || "需要留意"}（风险 ${Number(result.score) || 0} 分 / 100）`);
+    if (result.summary) lines.push(`判断：${result.summary}`);
+    const reasons = (result.findings || []).map((finding) => finding.title).filter(Boolean).slice(0, 6);
+    if (reasons.length) {
+      lines.push("可疑点：");
+      reasons.forEach((reason, index) => lines.push(`${index + 1}. ${reason}`));
+    }
+    if (result.actions && result.actions.length) {
+      lines.push("先做这几件事：");
+      result.actions.forEach((action, index) => lines.push(`${index + 1}. ${action}`));
+    }
+    if (result.mantra) lines.push(`记住：${result.mantra}`);
+    const preview = String(result.text || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    if (preview) {
+      lines.push("");
+      lines.push(`原文摘要：${preview}`);
+    }
+    lines.push("");
+    lines.push("凡是要求转账、点链接、给验证码的，先打电话核实，或拨 96110。");
+    lines.push("—— 用银龄无诈识别，结果仅供参考，不替代警方判断。");
+    return lines.join("\n");
   }
   function renderHistory() {
     const section = $("#historySection");
@@ -762,9 +795,10 @@
       const shareButton = event.target.closest("[data-result-share]");
       if (shareButton) {
         if (currentResult) {
-          NY.shareText({
-            title: "银龄无诈 · AI 反诈识别结果",
+          NY.tellFamily({
+            payload: buildSharePayload(currentResult),
             text: buildShareText(currentResult),
+            title: "银龄无诈 · 反诈识别结果",
           });
         }
         return;

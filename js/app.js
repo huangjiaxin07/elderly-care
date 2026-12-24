@@ -7,8 +7,10 @@
   "use strict";
 
   const STORAGE_KEY = "yinling.settings.v1";
+  const CONTACTS_KEY = "yinling.contacts.v1";
   const SETTINGS_EVENT = "yinling:settings";
   const CONTACT_EVENT = "yinling:contact";
+  const MAX_CONTACTS = 10;
 
   const DEFAULT_SETTINGS = {
     font: "large",
@@ -140,6 +142,86 @@
 
   let settings = loadSettings();
 
+  /* ---------- 已绑定亲情联系人（本机） ---------- */
+
+  function normalizePhone(value) {
+    const digits = String(value || "").replace(/\D/g, "");
+    return digits.length === 11 ? digits : "";
+  }
+
+  function cleanContacts(raw) {
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set();
+    const result = [];
+    for (const item of raw) {
+      if (!item || typeof item !== "object") continue;
+      const phone = normalizePhone(item.phone);
+      if (!phone || seen.has(phone)) continue;
+      seen.add(phone);
+      const name = String(item.name || "").trim().slice(0, 20) || "家人";
+      const relation = String(item.relation || "子女").trim().slice(0, 12) || "子女";
+      result.push({
+        id: String(item.id || "c-" + phone).slice(0, 40),
+        name,
+        relation,
+        phone,
+        primary: Boolean(item.primary),
+      });
+      if (result.length >= MAX_CONTACTS) break;
+    }
+    if (!result.some((item) => item.primary) && result.length) result[0].primary = true;
+    const primary = result.find((item) => item.primary);
+    return result.map((item) => ({ ...item, primary: item === primary }));
+  }
+
+  function loadContacts() {
+    const stored = readJSON(CONTACTS_KEY, null);
+    if (Array.isArray(stored)) {
+      const clean = cleanContacts(stored);
+      writeJSON(CONTACTS_KEY, clean);
+      return clean;
+    }
+    // 兼容旧版：从单联系人设置迁移过来，不丢数据
+    const phone = normalizePhone(settings.contactPhone);
+    const migrated = phone
+      ? [{
+          id: "c-" + phone,
+          name: String(settings.contactName || "家人").trim().slice(0, 20) || "家人",
+          relation: String(settings.contactRelation || "子女").trim().slice(0, 12) || "子女",
+          phone,
+          primary: true,
+        }]
+      : [];
+    writeJSON(CONTACTS_KEY, migrated);
+    return migrated;
+  }
+
+  let contacts = loadContacts();
+
+  function getContacts() {
+    return contacts.map((item) => ({ ...item }));
+  }
+
+  function getPrimaryContact() {
+    return contacts.find((item) => item.primary) || contacts[0] || null;
+  }
+
+  function setContacts(next, options = {}) {
+    contacts = cleanContacts(next);
+    writeJSON(CONTACTS_KEY, contacts);
+    const primary = getPrimaryContact();
+    // 同步一份到旧字段，首页 / 便民服务 / 我的页的既有展示无需改动
+    saveSettings({
+      contactName: primary ? primary.name : "",
+      contactRelation: primary ? primary.relation : DEFAULT_SETTINGS.contactRelation,
+      contactPhone: primary ? primary.phone : "",
+    });
+    document.dispatchEvent(new CustomEvent(CONTACT_EVENT, { detail: getSettings() }));
+    renderContactList();
+    if (options.toast) showToast(options.toast);
+    return getContacts();
+  }
+
   function applySettings() {
     const root = document.documentElement;
     root.dataset.font = settings.font;
@@ -225,6 +307,8 @@
   function openDialog(id) {
     const dialog = typeof id === "string" ? document.getElementById(id) : id;
     if (!dialog || typeof dialog.showModal !== "function") return;
+    if (dialog.id === "contactDialog") renderContactList();
+    if (dialog.id === "familyShareDialog") renderFamilyContacts();
     if (!dialog.open) dialog.showModal();
     document.body.classList.remove("nav-open");
     const menu = document.getElementById("menuToggle");
@@ -405,23 +489,32 @@
     });
   }
 
-  /* ---------- 亲情联系人弹窗 ---------- */
+  /* ---------- 亲情联系人弹窗（多联系人绑定） ---------- */
+
+  let editingContactId = "";
+  let deleteArmedId = "";
+  let deleteArmedTimer = null;
 
   function injectContactDialog() {
     if (document.getElementById("contactDialog")) return;
     const wrapper = document.createElement("div");
     wrapper.innerHTML = `
-      <dialog class="modal" id="contactDialog" aria-labelledby="contactDialogTitle">
+      <dialog class="modal contacts-dialog" id="contactDialog" aria-labelledby="contactDialogTitle">
         <div class="modal-shell">
           <button class="modal-close" type="button" data-close-dialog aria-label="关闭联系人设置">
             <span data-icon="close"></span>
           </button>
           <div class="modal-heading">
             <p class="eyebrow">亲情联系</p>
-            <h2 id="contactDialogTitle">设置一位可以随时联系的家人</h2>
-            <p>遇到拿不准的事，先给家人打个电话。号码只保存在这台设备上。</p>
+            <h2 id="contactDialogTitle">已绑定的家人</h2>
+            <p>识别结果可以一键发短信给这里的家人。号码只保存在这台设备上，最多绑定 ${MAX_CONTACTS} 位。</p>
           </div>
-          <form id="contactForm" novalidate>
+          <div class="contact-list" id="contactList" aria-live="polite"></div>
+          <form class="contact-form" id="contactForm" novalidate>
+            <div class="contact-form-head">
+              <h3 id="contactFormTitle">添加一位家人</h3>
+              <button class="contact-form-cancel" id="contactFormCancel" type="button" hidden>取消修改</button>
+            </div>
             <div class="form-grid">
               <div class="field">
                 <label for="contactNameInput">家人称呼</label>
@@ -439,17 +532,17 @@
                 </select>
               </div>
               <div class="field field-full">
-                <label for="contactPhoneInput">电话号码</label>
-                <input class="input" id="contactPhoneInput" name="contactPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="请输入11位号码 例如:138 0000 0000" maxlength="11">
-                <span class="field-hint">建议填写手机号。保存后，紧急求助区会显示“一键联系”。</span>
+                <label for="contactPhoneInput">11位手机号码</label>
+                <input class="input" id="contactPhoneInput" name="contactPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="例如：138 0000 0000" maxlength="11">
+                <span class="field-hint">用于一键拨打和「告诉家人」自动填好短信收件人。</span>
               </div>
             </div>
             <p class="form-message" id="contactError" role="alert" hidden></p>
             <div class="modal-actions">
-              <button class="btn btn-primary" type="submit">
-                <span class="btn-icon" data-icon="check"></span>保存联系人
+              <button class="btn btn-primary" type="submit" id="contactSubmitBtn">
+                <span class="btn-icon" data-icon="check"></span>保存并绑定
               </button>
-              <button class="btn btn-secondary" type="button" data-close-dialog>取消</button>
+              <button class="btn btn-secondary" type="button" data-close-dialog>完成</button>
             </div>
           </form>
         </div>
@@ -461,47 +554,167 @@
       if (event.target === dialog) closeDialog(dialog);
     });
 
+    document.getElementById("contactFormCancel").addEventListener("click", resetContactForm);
+
+    const list = document.getElementById("contactList");
+    list.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-contact-action]");
+      if (!button) return;
+      const action = button.dataset.contactAction;
+      const id = button.dataset.contactId;
+      const items = getContacts();
+      const target = items.find((item) => item.id === id);
+      if (!target) return;
+
+      if (action === "primary") {
+        setContacts(items.map((item) => ({ ...item, primary: item.id === id })), {
+          toast: `已把 ${target.name} 设为默认家人`,
+        });
+      } else if (action === "edit") {
+        startEditContact(id);
+      } else if (action === "delete") {
+        if (deleteArmedId !== id) {
+          deleteArmedId = id;
+          button.textContent = "再点一次确认删除";
+          button.dataset.confirm = "1";
+          window.clearTimeout(deleteArmedTimer);
+          deleteArmedTimer = window.setTimeout(() => {
+            deleteArmedId = "";
+            renderContactList();
+          }, 5000);
+          return;
+        }
+        window.clearTimeout(deleteArmedTimer);
+        deleteArmedId = "";
+        if (editingContactId === id) resetContactForm();
+        setContacts(items.filter((item) => item.id !== id), {
+          toast: `已解除 ${target.name} 的绑定`,
+        });
+      }
+    });
+
     const form = document.getElementById("contactForm");
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const name = form.contactName.value.trim();
       const relation = form.contactRelation.value;
-      const phone = form.contactPhone.value.trim();
+      const phone = normalizePhone(form.contactPhone.value);
       const error = document.getElementById("contactError");
-
-      if (!name) {
-        error.textContent = "请填写家人的称呼。";
+      const showError = (message, field) => {
+        error.textContent = message;
         error.hidden = false;
-        form.contactName.focus();
-        return;
-      }
+        if (field) field.focus();
+      };
 
-      const digits = phone.replace(/\D/g, '');
-      if (digits.length !== 11) {
-        error.textContent = "请输入正确的11位手机号码";
-        error.hidden = false;
-        form.contactPhone.focus();
-        return;
-      }
+      if (!name) return showError("请填写家人的称呼。", form.contactName);
+      if (!phone) return showError("请输入正确的 11 位手机号码。", form.contactPhone);
+
+      const items = getContacts();
+      const duplicate = items.find((item) => item.phone === phone && item.id !== editingContactId);
+      if (duplicate) return showError(`${duplicate.name} 的号码已经绑定过了。`, form.contactPhone);
 
       error.hidden = true;
-      saveSettings({ contactName: name, contactRelation: relation, contactPhone: phone });
-      document.dispatchEvent(new CustomEvent(CONTACT_EVENT, { detail: getSettings() }));
-      closeDialog(dialog);
-      showToast(`已保存 ${name} 的电话`);
+      let next;
+      if (editingContactId) {
+        const existed = items.some((item) => item.id === editingContactId);
+        if (!existed) return showError("这位家人已不在列表中，请重新添加。", form.contactName);
+        next = items.map((item) =>
+          item.id === editingContactId ? { ...item, name, relation, phone } : item
+        );
+      } else {
+        if (items.length >= MAX_CONTACTS) {
+          return showError(`最多只能绑定 ${MAX_CONTACTS} 位家人，请先删除不常用的。`);
+        }
+        next = [...items, {
+          id: "c-" + phone,
+          name,
+          relation,
+          phone,
+          primary: items.length === 0,
+        }];
+      }
+
+      setContacts(next, { toast: editingContactId ? `已更新 ${name} 的信息` : `已绑定 ${name}，可以一键告诉家人了` });
+      resetContactForm();
     });
   }
 
-  function fillContactForm() {
-    const dialog = document.getElementById("contactDialog");
-    if (!dialog) return;
-    const form = dialog.querySelector("#contactForm");
+  function renderContactList() {
+    const list = document.getElementById("contactList");
+    if (!list) return;
+    const items = getContacts();
+    if (!items.length) {
+      list.innerHTML = `
+        <div class="contact-empty">
+          <span data-icon="users"></span>
+          <p>还没有绑定家人。在下面填好称呼和手机号，识别后就能一键把结果发短信告诉家人。</p>
+        </div>`;
+      hydrateIcons(list);
+      return;
+    }
+
+    list.innerHTML = items
+      .map((item) => {
+        const label = escapeHTML(item.name);
+        return `
+          <div class="contact-row${item.primary ? " is-primary" : ""}">
+            <span class="contact-row-avatar" aria-hidden="true">${escapeHTML(Array.from(item.name)[0] || "家")}</span>
+            <div class="contact-row-main">
+              <div class="contact-row-title">
+                <strong>${label}</strong>
+                <span class="contact-row-relation">${escapeHTML(item.relation)}</span>
+                ${item.primary ? '<span class="contact-row-badge">默认</span>' : ""}
+              </div>
+              <span class="contact-row-phone">${escapeHTML(item.phone)}</span>
+            </div>
+            <div class="contact-row-actions">
+              <a class="contact-row-btn" href="tel:${escapeHTML(item.phone)}" aria-label="拨打 ${label} 的电话"><span data-icon="phone"></span>拨打</a>
+              ${item.primary ? "" : `<button class="contact-row-btn" type="button" data-contact-action="primary" data-contact-id="${escapeHTML(item.id)}">设为默认</button>`}
+              <button class="contact-row-btn" type="button" data-contact-action="edit" data-contact-id="${escapeHTML(item.id)}">修改</button>
+              <button class="contact-row-btn danger" type="button" data-contact-action="delete" data-contact-id="${escapeHTML(item.id)}">删除</button>
+            </div>
+          </div>`;
+      })
+      .join("");
+    hydrateIcons(list);
+  }
+
+  function startEditContact(id) {
+    const target = getContacts().find((item) => item.id === id);
+    const form = document.getElementById("contactForm");
+    if (!target || !form) return;
+    editingContactId = id;
+    document.getElementById("contactFormTitle").textContent = `修改 ${target.name} 的信息`;
+    document.getElementById("contactSubmitBtn").innerHTML =
+      '<span class="btn-icon" data-icon="check"></span>保存修改';
+    hydrateIcons(document.getElementById("contactSubmitBtn"));
+    document.getElementById("contactFormCancel").hidden = false;
+    form.contactName.value = target.name;
+    form.contactRelation.value = target.relation;
+    form.contactPhone.value = target.phone;
+    document.getElementById("contactError").hidden = true;
+    form.contactName.focus();
+    form.scrollIntoView({ behavior: settings.reduceMotion ? "auto" : "smooth", block: "nearest" });
+  }
+
+  function resetContactForm() {
+    editingContactId = "";
+    const form = document.getElementById("contactForm");
     if (!form) return;
-    form.contactName.value = settings.contactName || "";
-    form.contactRelation.value = settings.contactRelation || "子女";
-    form.contactPhone.value = settings.contactPhone || "";
-    const error = dialog.querySelector("#contactError");
-    if (error) error.hidden = true;
+    document.getElementById("contactFormTitle").textContent = "添加一位家人";
+    document.getElementById("contactSubmitBtn").innerHTML =
+      '<span class="btn-icon" data-icon="check"></span>保存并绑定';
+    hydrateIcons(document.getElementById("contactSubmitBtn"));
+    document.getElementById("contactFormCancel").hidden = true;
+    form.contactName.value = "";
+    form.contactRelation.value = "子女";
+    form.contactPhone.value = "";
+    document.getElementById("contactError").hidden = true;
+  }
+
+  function fillContactForm() {
+    resetContactForm();
+    renderContactList();
   }
 
   /* ---------- 语音朗读 ---------- */
@@ -912,6 +1125,165 @@
     return copyText(payload.text);
   }
 
+  /* ---------- 告诉家人：一键转发给已绑定联系人 ---------- */
+
+  let shareDraft = null;
+  let shareSending = false;
+
+  function injectFamilyShareDialog() {
+    if (document.getElementById("familyShareDialog")) return;
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = `
+      <dialog class="modal family-share-dialog" id="familyShareDialog" aria-labelledby="familyShareTitle">
+        <div class="modal-shell">
+          <button class="modal-close" type="button" data-close-dialog aria-label="关闭告诉家人">
+            <span data-icon="close"></span>
+          </button>
+          <div class="modal-heading">
+            <p class="eyebrow">告诉家人</p>
+            <h2 id="familyShareTitle">选一位家人，一键发短信</h2>
+            <p>会自动填好收件人和整理好的识别结果，您只需在短信里点「发送」。</p>
+          </div>
+          <div class="family-contact-list" id="familyContactList"></div>
+          <details class="share-preview">
+            <summary><span data-icon="message"></span>先看看要发送的短信内容</summary>
+            <p class="share-preview-text" id="familySharePreview"></p>
+          </details>
+          <div class="modal-actions">
+            <button class="btn btn-secondary" type="button" id="familyShareCopy">
+              <span class="btn-icon" data-icon="copy"></span>只复制文字
+            </button>
+            <button class="btn btn-secondary" type="button" id="familyShareManage">
+              <span class="btn-icon" data-icon="users"></span>管理已绑定家人
+            </button>
+            <button class="btn btn-ghost" type="button" data-close-dialog>先不发</button>
+          </div>
+          <p class="modal-footnote"><span data-icon="lock"></span>短信由您手机里的短信应用发出；整理文案时可能会调用分享服务，内容 7 天后自动清理。</p>
+        </div>
+      </dialog>`;
+    document.body.appendChild(wrapper.firstElementChild);
+
+    const dialog = document.getElementById("familyShareDialog");
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) closeDialog(dialog);
+    });
+
+    document.getElementById("familyContactList").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-family-phone]");
+      if (!button || shareSending) return;
+      const contact = getContacts().find((item) => item.phone === button.dataset.familyPhone);
+      if (contact) forwardToContact(contact, button);
+    });
+
+    document.getElementById("familyShareCopy").addEventListener("click", async () => {
+      const text = shareDraft ? await resolveFamilyText(shareDraft) : "";
+      if (text) await copyText(text);
+    });
+
+    document.getElementById("familyShareManage").addEventListener("click", () => {
+      closeDialog(dialog);
+      openDialog("contactDialog");
+    });
+  }
+
+  function renderFamilyContacts() {
+    const list = document.getElementById("familyContactList");
+    if (!list) return;
+    list.innerHTML = getContacts()
+      .map((item) => {
+        const label = escapeHTML(item.name);
+        return `
+          <button class="family-contact-option" type="button" data-family-phone="${escapeHTML(item.phone)}">
+            <span class="family-contact-avatar" aria-hidden="true">${escapeHTML(Array.from(item.name)[0] || "家")}</span>
+            <span class="family-contact-main">
+              <strong>${label}<small>${escapeHTML(item.relation)}${item.primary ? " · 默认" : ""}</small></strong>
+              <span>${escapeHTML(item.phone)}</span>
+            </span>
+            <span class="family-contact-send"><span data-icon="send"></span>发短信</span>
+          </button>`;
+      })
+      .join("");
+    hydrateIcons(list);
+  }
+
+  async function resolveFamilyText(draft) {
+    if (!draft || !draft.payload) return (draft && draft.text) || "";
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 3000);
+    try {
+      const response = await fetch("/api/share", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(draft.payload),
+        signal: controller.signal,
+      });
+      const data = await response.json();
+      // 服务端返回整理好的中文文案；/s/<code> 页面尚未上线，短信里不放失效链接
+      if (response.ok && data && data.status === 0 && data.text) return data.text;
+    } catch (error) {
+      /* 离线或后端未启动，直接用本地整理好的文案 */
+    } finally {
+      window.clearTimeout(timer);
+    }
+    return draft.text || "";
+  }
+
+  function openSmsApp(phone, body) {
+    const cleanBody = String(body || "").slice(0, 480);
+    // ?&body= 同时兼容 Android 与 iOS 的短信 Scheme
+    const link = document.createElement("a");
+    link.href = `sms:${phone}?&body=${encodeURIComponent(cleanBody)}`;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  async function forwardToContact(contact, button) {
+    if (shareSending || !shareDraft) return;
+    shareSending = true;
+    const dialog = document.getElementById("familyShareDialog");
+    const originalLabel = button.innerHTML;
+    const buttons = dialog.querySelectorAll("[data-family-phone]");
+    buttons.forEach((item) => { item.disabled = true; });
+    button.innerHTML = '<span class="family-contact-avatar" aria-hidden="true">…</span><span class="family-contact-main"><strong>正在整理短信内容…</strong></span>';
+    try {
+      const text = await resolveFamilyText(shareDraft);
+      if (!text) {
+        showToast("没有整理出可发送的内容，请试一下「只复制文字」。", "error");
+        return;
+      }
+      const preview = document.getElementById("familySharePreview");
+      if (preview) preview.textContent = text;
+      openSmsApp(contact.phone, text);
+      closeDialog(dialog);
+      showToast(`已打开发给${contact.name}的短信，点发送就告诉家人了`, "warm");
+    } finally {
+      shareSending = false;
+      button.innerHTML = originalLabel;
+      buttons.forEach((item) => { item.disabled = false; });
+      hydrateIcons(dialog);
+    }
+  }
+
+  async function tellFamily(options) {
+    const items = getContacts();
+    if (!items.length) {
+      showToast("先绑定一位家人的手机号，就能一键转发啦。", "warm");
+      openDialog("contactDialog");
+      return false;
+    }
+    shareDraft = {
+      payload: options && options.payload ? options.payload : null,
+      text: String((options && options.text) || ""),
+    };
+    renderFamilyContacts();
+    const preview = document.getElementById("familySharePreview");
+    if (preview) preview.textContent = shareDraft.text;
+    openDialog("familyShareDialog");
+    return true;
+  }
+
   /* ---------- 格式化 ---------- */
 
   function formatTime(value) {
@@ -1038,6 +1410,7 @@
     hydrateIcons();
     injectDisplayDialog();
     injectContactDialog();
+    injectFamilyShareDialog();
     injectVoiceToggle();
     injectEmergencyFab();
     injectTabbar();
@@ -1075,6 +1448,10 @@
     icons: hydrateIcons,
     getSettings,
     saveSettings,
+    getContacts,
+    getPrimaryContact,
+    normalizePhone,
+    tellFamily,
     openDialog,
     closeDialog,
     showToast,

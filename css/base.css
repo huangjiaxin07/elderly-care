@@ -1829,3 +1829,306 @@ body { padding-bottom: 96px; }
   .voice-toggle { display: none !important; }
   body { padding-bottom: 130px; }
 }
+
+/* ---------- 已绑定家人与一键转发弹窗 ---------- */
+
+.contact-list,
+.family-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.contact-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface-soft);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.contact-empty [data-icon] {
+  color: var(--brand);
+  font-size: 1.8rem;
+  flex: 0 0 auto;
+}
+
+.contact-empty p {
+  margin: 0;
+}
+
+.contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.8rem;
+  padding: 0.85rem 1rem;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.contact-row.is-primary {
+  border-color: var(--brand);
+  background: var(--brand-pale);
+}
+
+.contact-row-avatar,
+.family-contact-avatar {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: var(--brand-dark);
+  background: var(--brand-soft);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.contact-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.contact-row-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.contact-row-title strong {
+  font-size: 1rem;
+}
+
+.contact-row-relation {
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+}
+
+.contact-row-badge {
+  padding: 0.1rem 0.45rem;
+  color: var(--brand-dark);
+  background: var(--brand-soft);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.contact-row-phone {
+  color: var(--ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.84rem;
+  letter-spacing: 0.02em;
+}
+
+.contact-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  flex: 1 1 100%;
+  padding-left: 3.6rem;
+}
+
+.contact-row-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 40px;
+  padding: 0.35rem 0.65rem;
+  color: var(--brand-dark);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.contact-row-btn:hover {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+.contact-row-btn.danger {
+  color: var(--danger);
+}
+
+.contact-row-btn.danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.contact-form {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.contact-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.contact-form-head h3 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.contact-form-cancel {
+  padding: 0.35rem 0.7rem;
+  color: var(--ink-soft);
+  background: var(--surface-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.contacts-dialog .modal-actions,
+.family-share-dialog .modal-actions {
+  gap: 0.55rem;
+}
+
+.contacts-dialog .modal-actions .btn,
+.family-share-dialog .modal-actions .btn {
+  min-height: 46px;
+  padding: 0.55rem 0.85rem;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+}
+
+/* 一键转发选人 */
+.family-contact-option {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  min-height: 74px;
+  padding: 0.8rem 1rem;
+  color: var(--ink);
+  background: var(--surface-soft);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.family-contact-option:hover:not(:disabled),
+.family-contact-option:focus-visible {
+  background: var(--brand-pale);
+  border-color: var(--brand);
+}
+
+.family-contact-option:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.family-contact-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.family-contact-main strong {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 1.05rem;
+}
+
+.family-contact-main strong small {
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.family-contact-main > span {
+  color: var(--ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.84rem;
+}
+
+.family-contact-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.75rem;
+  color: #fff;
+  background: var(--brand);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.share-preview {
+  margin-top: 1.1rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.share-preview summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--brand-dark);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.share-preview-text {
+  margin-top: 0.7rem;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-font="xlarge"] .contact-row {
+    flex-wrap: wrap;
+  }
+
+  html[data-font="xlarge"] .contact-row-actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .family-contact-send {
+    display: none;
+  }
+}
