@@ -242,6 +242,28 @@ ASR_CONTENT_TYPES = {
 }
 
 
+def _asr_omni(model, audio_bytes, ext, timeout=None):
+    """Qwen3-Omni 走 /chat/completions 的 audio_url 通道（代金券可抵扣）。"""
+    import base64
+    mime = ASR_CONTENT_TYPES.get(ext, "audio/mpeg")
+    data_uri = "data:{};base64,{}".format(mime, base64.b64encode(audio_bytes).decode("ascii"))
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": [
+            {"type": "audio_url", "audio_url": {"url": data_uri}},
+            {"type": "text", "text": "请把这段语音逐字转写成中文文字，只输出转写结果，不要任何解释。"},
+        ]}],
+        "max_tokens": 300,
+        "temperature": 0,
+    }
+    data = _request("/chat/completions", payload, timeout=timeout or config.Config.AI_TIMEOUT)
+    try:
+        text = data["choices"][0]["message"]["content"] or ""
+    except (KeyError, IndexError, TypeError):
+        raise AiError("语音识别返回结构异常")
+    return {"text": text.strip(), "language": None, "duration": None}
+
+
 def asr(audio_bytes, audio_format="webm", model=None, timeout=None):
     """语音转文字，返回 {"text", "language", "duration"}。
 
@@ -253,14 +275,18 @@ def asr(audio_bytes, audio_format="webm", model=None, timeout=None):
     if not audio_bytes:
         raise AiError("音频为空")
 
+    model_name = model or config.Config.AI_ASR_MODEL
+    is_omni = "omni" in model_name.lower()
     ext = (audio_format or "webm").lower().lstrip(".")
-    # 手机录音（m4a/mp4/aac/amr）先转 mp3：Qwen3-ASR 收到 m4a 会直接 500
-    if audio_transcode.needed(ext):
+    # 手机录音（m4a/mp4/aac/amr）先转 mp3；Omni 只吃 mp3/wav 的 data URL
+    if audio_transcode.needed(ext) or (is_omni and ext not in ("mp3", "wav")):
         try:
             audio_bytes = audio_transcode.to_mp3(audio_bytes, ext)
         except audio_transcode.TranscodeError as error:
             raise AudioFormatError(str(error))
         ext = "mp3"
+    if is_omni:
+        return _asr_omni(model_name, audio_bytes, ext, timeout)
     content_type = ASR_CONTENT_TYPES.get(ext, "application/octet-stream")
     boundary = "----yinling" + uuid.uuid4().hex
 

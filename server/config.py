@@ -155,9 +155,8 @@ class Config:
     # ---- 语音识别（ASR）----
     # SiliconFlow 的 SenseVoice 走 /audio/transcriptions，不是流式接口，
     # 所以「实时」用「前端切片 + 服务端会话累加」实现，见 FRONTEND-API-NEW.md。
-    # 2026-11-29 实测：Qwen3-ASR-1.7B 字符错误率 8%、0.5s；SenseVoiceSmall 13%、13s。
-    # Qwen3-ASR 官方支持 22 种中文口音/方言，SenseVoice 仅普通话+粤语。
-    AI_ASR_MODEL = os.getenv("AI_ASR_MODEL", "Qwen/Qwen3-ASR-1.7B")
+    # 语音识别走 Qwen3-Omni 的 /chat/completions audio_url 通道（代金券可抵扣）
+    AI_ASR_MODEL = os.getenv("AI_ASR_MODEL", "Qwen/Qwen3-Omni-30B-A3B-Instruct")
     ASR_MAX_BYTES = _int("ASR_MAX_BYTES", 8 * 1024 * 1024)   # 单段音频上限（解码后）
     ASR_PER_IP_PER_MIN = _int("ASR_PER_IP_PER_MIN", 40)      # 3 秒一片，放得宽一些
     ASR_SESSION_TTL = _int("ASR_SESSION_TTL", 300)           # 会话 5 分钟不用就丢
