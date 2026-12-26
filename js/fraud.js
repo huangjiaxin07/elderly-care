@@ -296,13 +296,23 @@
     const calm = result.level === "low" || result.level === "none";
     const engineLabel = isLocal ? "本地规则判断" : "AI 分析完成";
     const engineIcon = isLocal ? "info" : "check-circle";
-    const verdictMap = {
-      high: { mark: "!", text: "这条是骗人的！", sub: "别点里面的链接，也别回电话。" },
-      medium: { mark: "!", text: "这条要当心，先别操作。", sub: "别点里面的链接，也别回电话。" },
-      low: { mark: "✓", text: "暂时没发现明显问题。", sub: "只要涉及转账、要密码，就先停下来核实。" },
-      none: { mark: "✓", text: "暂时没发现明显问题。", sub: "只要涉及转账、要密码，就先停下来核实。" },
-    };
+    // 本地规则只按关键词打分、不懂否定句：措辞不能像 AI 那样下绝对结论
+    const verdictMap = isLocal
+      ? {
+          high: { mark: "!", text: "本地规则发现了几个可疑的说法，先别操作。", sub: "规则只认关键词，不一定准——让家人或 96110 帮您看看。" },
+          medium: { mark: "!", text: "本地规则觉得有点不对劲，先别急着操作。", sub: "规则只认关键词，不一定准——让家人或 96110 帮您看看。" },
+          low: { mark: "✓", text: "这条有一点可疑，但还不一定是骗局。", sub: "先别转账、别点链接，跟家人核实一下。" },
+          none: { mark: "✓", text: "暂时没发现明显问题。", sub: "只要涉及转账、要密码，就先停下来核实。" },
+        }
+      : {
+          high: { mark: "!", text: "这条是骗人的！", sub: "别点里面的链接，也别回电话。" },
+          medium: { mark: "!", text: "这条要当心，先别操作。", sub: "别点里面的链接，也别回电话。" },
+          low: { mark: "✓", text: "这条有一点可疑，但还不一定是骗局。", sub: "先别转账、别点链接，跟家人核实一下。" },
+          none: { mark: "✓", text: "暂时没发现明显问题。", sub: "只要涉及转账、要密码，就先停下来核实。" },
+        };
     const verdict = verdictMap[result.level] || verdictMap.low;
+    const callClass = calm ? " verdict-call-soft" : "";
+    const callLabel = calm ? "拿不准，打 96110 问问" : "现在就打 96110 核实";
     const severityText = {
       high: "高度可疑",
       medium: "值得留意",
@@ -364,6 +374,15 @@
     const marked = buildMarkedHTML(result.text, result.highlights);
     const hasHighlights = result.highlights && result.highlights.length > 0;
     const openAttribute = result.level === "high" ? " open" : "";
+    const fromImage = Boolean(result.fromImage);
+    const reviewTitle = fromImage ? "图片里的文字" : (hasHighlights ? "原文里这些话要当心" : "再看一眼原文");
+    const reviewHint = fromImage ? (result.text ? "AI 读出的文字" : "没有读到文字")
+      : (hasHighlights ? "共标记 " + result.highlights.length + " 处" : "暂无标记");
+    const reviewLegend = hasHighlights
+      ? `<div class="marked-legend"><span class="legend-mark"></span>${isLocal ? "带底色的文字是本地规则匹配到的" : "带底色的文字是 AI 找到的可疑内容"}</div>`
+      : (fromImage
+        ? `<div class="marked-legend safe"><span data-icon="check-circle"></span>以上是 AI 从图片里读出来的文字，请核对有没有读错</div>`
+        : `<div class="marked-legend safe"><span data-icon="check-circle"></span>未发现需要特别标记的语句</div>`);
     card.innerHTML = `
       <div class="result-summary risk-${result.level}" style="--score:${result.score}">
         <div class="result-gauge" role="img" aria-label="风险评分 ${result.score} 分，满分 100 分，${result.label}">
@@ -398,7 +417,7 @@
         <p class="verdict-main"><span class="verdict-mark" aria-hidden="true">${verdict.mark}</span><span>${verdict.text}</span></p>
         <p class="verdict-sub">${verdict.sub}</p>
         <div class="verdict-actions">
-          <a class="verdict-btn verdict-call" href="tel:96110"><span data-icon="phone-call"></span>现在就打 96110 核实</a>
+          <a class="verdict-btn verdict-call${callClass}" href="tel:96110"><span data-icon="phone-call"></span>${callLabel}</a>
           <button class="verdict-btn verdict-share" type="button" data-result-share><span data-icon="share"></span>告诉家人</button>
         </div>
       </div>
@@ -437,15 +456,12 @@
           </div>
           <details class="source-review"${openAttribute}>
             <summary>
-              <span class="source-review-title"><span data-icon="message"></span>${hasHighlights ? "原文里这些话要当心" : "再看一眼原文"}</span>
-              <span class="source-review-hint">${hasHighlights ? "共标记 " + result.highlights.length + " 处" : "暂无标记"}<span data-icon="chevron-down"></span></span>
+              <span class="source-review-title"><span data-icon="message"></span>${reviewTitle}</span>
+              <span class="source-review-hint">${reviewHint}<span data-icon="chevron-down"></span></span>
             </summary>
             <div class="source-review-body">
               <p class="marked-text">${marked}</p>
-              ${hasHighlights
-        ? `<div class="marked-legend"><span class="legend-mark"></span>带底色的文字是 AI 找到的可疑内容</div>`
-        : `<div class="marked-legend safe"><span data-icon="check-circle"></span>未发现需要特别标记的语句</div>`
-      }
+              ${reviewLegend}
             </div>
           </details>
         </div>
@@ -895,7 +911,10 @@
       }
       if (!aiRaw) throw new Error("AI 没有返回可用结果");
       const label = file.name ? "【图片】" + file.name : "【图片】";
-      const result = adaptAiResult(aiRaw, label);
+      const ocrText = String(aiRaw.text || "").trim();
+      const result = adaptAiResult(aiRaw, ocrText || label);
+      result.fromImage = true;
+      result.imageName = label;
       currentResult = result;
       renderResult(result);
       saveHistory(result);

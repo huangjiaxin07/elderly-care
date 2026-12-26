@@ -2130,3 +2130,7 @@ body { line-height: 1.7; }
     display: none;
   }
 }
+
+/* 2026-12-26 悬浮按钮避让：滚到页脚时隐藏；手机端用标签栏的求助代替悬浮按钮 */
+body.footer-visible .emergency-fab, body.footer-visible .voice-toggle { opacity: 0; pointer-events: none; }
+@media (max-width: 760px) { .emergency-fab { display: none; } }

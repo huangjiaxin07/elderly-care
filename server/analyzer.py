@@ -53,7 +53,9 @@ SYSTEM_PROMPT = """你是面向中国老年人的反诈助理。你只做风险�
 
 VISION_HINT = """
 另外：输入是一张图片，可能是短信或聊天截图。请先识别图中的文字，再按上面的格式判断；
-如果图中没有文字，就根据画面内容判断。"""
+如果图中没有文字，就根据画面内容判断。
+除上面要求的字段外，JSON 里必须再加一个字段 text：把图中看到的原始文字原样抄下来
+（只抄图里的字，不要加自己的话；最多 500 字；图中没有文字就填空字符串 ""）。"""
 
 
 # ---------------------------------------------------------------- 增量解析
@@ -243,8 +245,13 @@ def analyze_image(image_base64, trace_id):
     yield {"type": "context", "rag": [], "elapsed_ms": timer.ms()}
 
     try:
-        raw = ai.vision(image_base64, SYSTEM_PROMPT + VISION_HINT, json_mode=True)
-        result = normalize(parse_json(raw))
+        raw = ai.vision(image_base64, SYSTEM_PROMPT + VISION_HINT, json_mode=True,
+                        max_tokens=config.Config.AI_VISION_MAX_TOKENS)
+        parsed = parse_json(raw)
+        result = normalize(parsed)
+        # 把图里读到的原文带回去，前端才能展示「图片里的文字」，用户也能核对有没有读错
+        ocr = parsed.get("text") if isinstance(parsed, dict) else ""
+        result["text"] = (ocr or "")[:1500] if isinstance(ocr, str) else ""
         yield {"type": "hint", "text": result["hint"]}
         yield {"type": "result", "source": "vision", "rag": [],
                "detail": result, "elapsed_ms": timer.ms()}

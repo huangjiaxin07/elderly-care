@@ -1780,3 +1780,7 @@
   .verdict-main { font-size: 1.3rem; }
   .verdict-btn { flex: 1 1 100%; }
 }
+
+/* 2026-12-26 low/none 时把 96110 按钮弱化为次要按钮 */
+.verdict-btn.verdict-call-soft { background: var(--surface); color: var(--brand); border-color: var(--brand); }
+.verdict-low .verdict-call-soft:hover, .verdict-none .verdict-call-soft:hover { background: var(--brand-soft); }

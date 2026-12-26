@@ -1384,6 +1384,14 @@
     link.innerHTML = '<span data-icon="phone-call"></span><span>一键求助</span><small>96110</small>';
     document.body.appendChild(link);
     hydrateIcons(link);
+    // 滚到页脚时让悬浮按钮让开，别压住页脚文字
+    const footer = document.querySelector(".site-footer");
+    if (footer && typeof IntersectionObserver !== "undefined") {
+      const observer = new IntersectionObserver((entries) => {
+        document.body.classList.toggle("footer-visible", entries[0].isIntersecting);
+      }, { rootMargin: "0px 0px -10px 0px" });
+      observer.observe(footer);
+    }
   }
 
   function injectTabbar() {

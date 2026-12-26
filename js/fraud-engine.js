@@ -517,6 +517,29 @@
       };
     }
 
+    // 反诈宣传 / 提醒类文字：关键词很多，但那是「教人防骗」不是「骗人」。
+    // 本地规则不懂否定句（「都是诈骗」「请不要转账」也会被当成信号），这里单独识别。
+    if (/反诈|防骗|防诈|谨防|警惕/.test(trimmed) &&
+        /(都是诈骗|都是骗|不要再?转账|不要汇款|不要透露|不要提供|不要点|谨记|提醒您|提示您)/.test(trimmed)) {
+      return {
+        valid: true,
+        text,
+        score: 0,
+        level: "none",
+        label: "暂未见明显风险",
+        headline: "这像是反诈提醒，不是诈骗内容。",
+        short: "这段文字在提醒大家防骗，不是骗人的内容。",
+        summary: "这段文字在提醒大家别上当（例如「都是诈骗」「请不要转账」），不是骗您的内容。",
+        findings: [],
+        actions: ["它是在提醒您防骗，照着做就行", "拿不准可以打 96110 问问"],
+        mantra: "凡是要求转账、要验证码的，先挂断再核实。",
+        highlights: [],
+        links: [],
+        matchedLabels: [],
+        meta: { characterCount: trimmed.length, findingCount: 0, urlCount: 0, checkedRules: RULES.length },
+      };
+    }
+
     let score = 0;
     const findings = [];
     const allRanges = makeHighlights(text);

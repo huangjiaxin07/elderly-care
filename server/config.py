@@ -136,6 +136,8 @@ class Config:
     AI_TTS_VOICE = os.getenv("AI_TTS_VOICE", "FunAudioLLM/CosyVoice2-0.5B:alex")
     AI_TIMEOUT = _int("AI_TIMEOUT", 60)
     AI_MAX_TOKENS = _int("AI_MAX_TOKENS", 260)
+    # 视觉模型要把图里的原文 text 也抄回来（最多 500 字），260 不够会被截断成坏 JSON
+    AI_VISION_MAX_TOKENS = _int("AI_VISION_MAX_TOKENS", 900)
 
     # ---- RAG ----
     RAG_ENABLED = _bool("RAG_ENABLED", True)
