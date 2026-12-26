@@ -637,8 +637,11 @@
     });
   }
 
-  // 语音输入：走服务端 /api/asr（每 3 秒一片 + session_id 累加）。
-  // 浏览器自带的 SpeechRecognition 在国内 / 华为 / iPhone 上大多不可用，所以不再用它。
+  // 语音输入：走服务端 /api/asr。
+  // 注意：MediaRecorder 每 3 秒切出来的 webm 分片只有第一片带文件头，
+  // 单独把后面的分片发给识别接口会 500（老师实测：长语音只转出了开头）。
+  // 所以每次都发送「从头到现在的完整录音」，用返回的完整文本覆盖输入框，
+  // 不再用 session_id 逐片累加。
   function initVoiceInput() {
     const button = $("#voiceInputBtn");
     const label = $("#voiceBtnLabel");
@@ -652,9 +655,10 @@
 
     let recorder = null;
     let stream = null;
-    let chunks = [];
-    let sessionId = null;
+    let blobs = [];
+    let mimeType = "";
     let busy = false;
+    let dirty = false;
     let stopping = false;
     let baseText = "";
 
@@ -679,54 +683,52 @@
       return "webm";
     }
 
-    async function postAudio(blob, final) {
-      const payload = final
-        ? { final: true, session_id: sessionId }
-        : { audio: await blobToBase64(blob), format: formatOf(recorder ? recorder.mimeType : "webm"), session_id: sessionId };
+    function applyText(text) {
+      const input = $("#messageInput");
+      if (!input || !text) return;
+      input.value = (baseText ? baseText + "\n" : "") + text;
+      updateCharCount();
+    }
+
+    async function transcribeFull() {
+      const all = new Blob(blobs, { type: mimeType || "audio/webm" });
       const res = await fetch("/api/asr", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ audio: await blobToBase64(all), format: formatOf(mimeType) }),
       });
       const data = await res.json().catch(() => null);
       if (!data || data.status !== 0) throw new Error((data && data.msg) || "语音识别失败，请再说一遍");
-      if (data.session_id) sessionId = data.session_id;
-      if (!final && data.text) {
-        const input = $("#messageInput");
-        if (input) {
-          input.value = (baseText ? baseText + "\n" : "") + data.text;
-          updateCharCount();
-        }
-      }
+      if (data.text) applyText(data.text);
       return data;
     }
 
-    async function drain() {
-      if (busy) return;
+    async function flush() {
+      if (busy) {
+        dirty = true;
+        return;
+      }
       busy = true;
       try {
-        while (chunks.length) {
-          const blob = chunks.shift();
-          try {
-            await postAudio(blob, false);
-            if (status) status.textContent = "正在听…说完再点一下按钮。";
-          } catch (error) {
-            if (status) status.textContent = error.message || "有一段没听清，请大声一点再说。";
+        do {
+          dirty = false;
+          if (blobs.length) {
+            try {
+              await transcribeFull();
+              if (status) status.textContent = "正在听…说完再点一下按钮。";
+            } catch (error) {
+              if (status) status.textContent = error.message || "有一段没听清，请大声一点再说。";
+            }
           }
-        }
-        if (stopping && recorder && recorder.state === "inactive") {
-          try {
-            await postAudio(null, true);
-          } catch (error) {
-            /* 收尾失败不影响已经识别出的文字 */
-          }
+        } while (dirty);
+        if (stopping) {
           setListening(false);
           stopping = false;
           if (status) status.textContent = "已经停止。可以核对一下文字，再点「开始 AI 识别」。";
         }
       } finally {
         busy = false;
-        if (chunks.length) drain();
+        if (dirty) flush();
       }
     }
 
@@ -742,14 +744,15 @@
         return;
       }
       if (stopping) return;
-      chunks = [];
-      sessionId = null;
+      blobs = [];
+      dirty = false;
       baseText = ($("#messageInput") && $("#messageInput").value.trim()) || "";
       let mime = "";
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         mime = pickMime();
         recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        mimeType = recorder.mimeType || mime || "audio/webm";
       } catch (error) {
         if (stream) stream.getTracks().forEach((track) => track.stop());
         stream = null;
@@ -760,14 +763,14 @@
       }
       recorder.ondataavailable = (event) => {
         if (event.data && event.data.size) {
-          chunks.push(event.data);
-          drain();
+          blobs.push(event.data);
+          flush();
         }
       };
       recorder.onstop = () => {
         if (stream) stream.getTracks().forEach((track) => track.stop());
         stream = null;
-        drain();
+        flush();
       };
       try {
         recorder.start(3000);
