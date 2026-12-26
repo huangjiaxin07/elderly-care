@@ -174,12 +174,16 @@
 
     let dotTimer = null;
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 25000);
+    // 联网正常 3 秒左右出结果；等 10 秒还没回来就降级本地规则，不再干等 25 秒
+    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
     try {
       // 等待动画
       dotTimer = setInterval(() => {
         if (streamDom) streamDom.innerText += "·";
       }, 300);
+
+      // 没网就别等超时了：直接抛错走本地规则
+      if (navigator.onLine === false) throw new Error("当前没有网络，改用本地规则");
 
       const res = await fetch("/api/analyze", {
         method: "POST",
@@ -878,7 +882,7 @@
     if (status) status.textContent = "正在看这张图片，请稍候…";
     if (streamDom) streamDom.textContent = "";
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 30000);
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
     try {
       const image = await fileToCompressedBase64(file);
       const res = await fetch("/api/analyze/image", {

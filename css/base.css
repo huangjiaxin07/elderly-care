@@ -1801,7 +1801,8 @@ html[data-font="large"] { font-size: 20px; }
 html[data-font="xlarge"] { font-size: 23px; }
 body { line-height: 1.7; }
 :root { --ink-soft: #3d4b43; --ink-faint: #4d5a52; }
-.btn, .tool-button, .nav-link, .display-toggle, .icon-btn { min-height: 56px; }
+.btn, .tool-button, .nav-link, .display-toggle { min-height: 56px; }
+.icon-btn { min-height: 0; width: 46px; height: 46px; aspect-ratio: 1; }
 
 /* 底部固定求助按钮 */
 .emergency-fab { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 255;
