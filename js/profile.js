@@ -8,6 +8,7 @@
   const NY = window.YinLing;
   const HISTORY_KEY = "yinling.fraudHistory.v1";
   const LEARNING_KEY = "yinling.learning.v1";
+  const SAFETY_LEARNING_KEY = "yinling.safetyLearning.v1";
   const QUIZ_KEY = "yinling.quizBest.v1";
   const TOTAL_LESSONS = 6;
 
@@ -184,7 +185,10 @@
   function updateCounts() {
     const history = getHistory();
     const completed = NY.getJSON(LEARNING_KEY, []);
-    const completedCount = Array.isArray(completed) ? Math.min(completed.length, TOTAL_LESSONS) : 0;
+    const safetyCompleted = NY.getJSON(SAFETY_LEARNING_KEY, []);
+    const basicCount = Array.isArray(completed) ? Math.min(completed.length, TOTAL_LESSONS) : 0;
+    const safetyCount = Array.isArray(safetyCompleted) ? Math.min(safetyCompleted.length, TOTAL_LESSONS) : 0;
+    const completedCount = basicCount + safetyCount;
     const lessonCount = $("#profileLessonCount");
     const checkCount = $("#profileCheckCount");
     if (lessonCount) lessonCount.textContent = String(completedCount);
