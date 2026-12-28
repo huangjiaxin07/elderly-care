@@ -30,7 +30,7 @@ const MIME = {
 };
 
 // 只有这些名字会被当成页面（防止 /css 这类路径被误拼成 css.html）
-const PAGES = new Set(["index", "fraud", "services", "learn", "safety", "profile"]);
+const PAGES = new Set(["index", "fraud", "services", "learn", "safety", "family", "profile"]);
 
 function sendText(response, status, text, headers = {}) {
   response.writeHead(status, {

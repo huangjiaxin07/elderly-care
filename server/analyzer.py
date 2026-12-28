@@ -133,9 +133,9 @@ def normalize(data, text=None):
     raw_reasons = data.get("reasons")
     if isinstance(raw_reasons, list):
         for item in raw_reasons:
-            text = clean(item, 60)
-            if text:
-                reasons.append(text)
+            reason_text = clean(item, 60)
+            if reason_text:
+                reasons.append(reason_text)
     if not reasons:
         reasons = ["模型没有给出具体依据，请自行核实。"]
 
@@ -143,9 +143,9 @@ def normalize(data, text=None):
     raw_actions = data.get("actions")
     if isinstance(raw_actions, list):
         for item in raw_actions:
-            text = clean(item, 16).rstrip("。．！!？?；;，,")
-            if text and text not in actions:
-                actions.append(text)
+            action_text = clean(item, 16).rstrip("。．！!？?；;，,")
+            if action_text and action_text not in actions:
+                actions.append(action_text)
     if not actions:
         actions = list(DEFAULT_ACTIONS.get(level, DEFAULT_ACTIONS["low"]))
     # 高风险 / 中风险一定要有一条「打电话核实」，模型漏了就补上
