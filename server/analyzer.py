@@ -25,7 +25,7 @@ SYSTEM_PROMPT = """你是面向中国老年人的反诈助理。你只做风险�
 
 输出要求（必须严格遵守）：
 1. 只输出一个 JSON 对象；不要输出任何解释文字、前后缀或 ``` 代码块标记；
-2. 字段顺序必须是：hint、level、score、reasons、advice、actions；
+2. 字段顺序必须是：hint、level、score、reasons、advice、actions、highlights；
 3. hint：一句话结论，40 字以内，语气平和，直接说这条内容像什么；
 4. level：只能是 high、medium、low、none 之一；
 5. score：0 到 100 的整数，越高越危险；
@@ -35,7 +35,10 @@ SYSTEM_PROMPT = """你是面向中国老年人的反诈助理。你只做风险�
    - 针对这条内容本身写，不要复述 reasons，也不要写「提高警惕」这类空话；
    - 高风险优先写「不要回复这条消息」「不要回拨对方号码」「不要点开链接」「打 96110 核实」；
    - 中低风险写「先不要回复」「不要点链接」「跟家人核实一下」这类；
-   - 涉及转账、验证码、屏幕共享时，必须有一条是停下来核实。
+   - 涉及转账、验证码、屏幕共享时，必须有一条是停下来核实；
+9. highlights：只在 level 为 high 或 medium 时填写，2 到 4 条从待判断内容里逐字摘出的可疑短语
+   （必须与原文一字不差，不要概括、不要加引号；包括冒充身份、转账/验证码要求、催促或保密话术、可疑网址）；
+   level 为 low 或 none 时必须是空数组 []。
 
 判断原则：
 - 涉及转账、验证码、屏幕共享、陌生链接、下载陌生 App，至少按 medium 处理；
@@ -105,7 +108,7 @@ class HintExtractor:
 
 # ---------------------------------------------------------------- 结果校验
 
-def normalize(data):
+def normalize(data, text=None):
     """把模型输出收敛成固定结构，非法值一律修正或丢弃。"""
     if not isinstance(data, dict):
         raise ValueError("模型返回的不是 JSON 对象")
@@ -150,6 +153,15 @@ def normalize(data):
             "96110" in item or "110" in item for item in actions):
         actions = actions[:3] + ["打 96110 核实"]
 
+    # 原文摘录必须在待判断内容里逐字出现，防止模型概括或编造导致错误标注
+    highlights = []
+    if level in ("high", "medium") and text and isinstance(data.get("highlights"), list):
+        for item in data["highlights"][:6]:
+            phrase = clean(item, 60)
+            if phrase and phrase in text and phrase not in highlights:
+                highlights.append(phrase)
+        highlights = highlights[:4]
+
     return {
         "hint": clean(data.get("hint"), 80) or "这条内容需要留意。",
         "level": level,
@@ -157,6 +169,7 @@ def normalize(data):
         "reasons": reasons[:4],
         "advice": clean(data.get("advice"), 120) or "拿不准时先问家人，或拨打 96110 核实。",
         "actions": actions[:4],
+        "highlights": highlights,
     }
 
 
@@ -222,7 +235,7 @@ def analyze_text(text, trace_id):
                 yield {"type": "hint", "text": delta}
 
         raw = "".join(buffer)
-        result = normalize(parse_json(raw))
+        result = normalize(parse_json(raw), text)
         yield {"type": "result", "source": "llm", "rag": [doc[0] for doc in docs],
                "detail": result, "elapsed_ms": timer.ms()}
         yield {"type": "done", "elapsed_ms": timer.ms()}
@@ -248,10 +261,11 @@ def analyze_image(image_base64, trace_id):
         raw = ai.vision(image_base64, SYSTEM_PROMPT + VISION_HINT, json_mode=True,
                         max_tokens=config.Config.AI_VISION_MAX_TOKENS)
         parsed = parse_json(raw)
-        result = normalize(parsed)
         # 把图里读到的原文带回去，前端才能展示「图片里的文字」，用户也能核对有没有读错
         ocr = parsed.get("text") if isinstance(parsed, dict) else ""
-        result["text"] = (ocr or "")[:1500] if isinstance(ocr, str) else ""
+        ocr = (ocr or "")[:1500] if isinstance(ocr, str) else ""
+        result = normalize(parsed, ocr)
+        result["text"] = ocr
         yield {"type": "hint", "text": result["hint"]}
         yield {"type": "result", "source": "vision", "rag": [],
                "detail": result, "elapsed_ms": timer.ms()}

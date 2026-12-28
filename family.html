@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-font="large">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f0e5" />
+  <meta name="description" content="给在外子女的帮爸妈看入口：上传爸妈发来的短信或聊天截图，拿到识别结论后，用整理好的电话转述稿讲给爸妈听。" />
+  <title>帮爸妈看 · 银龄无诈</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/base.css?v=20261228a" />
+  <link rel="stylesheet" href="/css/pages.css?v=20261228a" />
+  <link rel="stylesheet" href="/css/fraud.css?v=20261228a" />
+  <link rel="stylesheet" href="/css/family.css?v=20261228a" />
+  <script src="/js/app.js?v=20261228a" defer></script>
+  <script src="/js/fraud-engine.js?v=20261228a" defer></script>
+  <script src="/js/fraud-adapter.js?v=20261228a" defer></script>
+  <script src="/js/family.js?v=20261228a" defer></script>
+</head>
+
+<body data-page="family">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="top-strip">
+    <div class="container-wide top-strip-inner">
+      <p><span class="top-dot" aria-hidden="true"></span>爸妈把截图发给您，您来帮着看一眼</p>
+      <p>
+        反诈专线 <a href="tel:96110">96110</a>
+        <span class="top-sep" aria-hidden="true">·</span>
+        紧急求助 <a href="tel:110">110</a>
+      </p>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container-wide header-inner">
+      <a class="brand" href="/" aria-label="银龄无诈首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <circle cx="24" cy="22" r="8.6" fill="#f1c35d"></circle>
+            <g stroke="#fff9eb" stroke-width="2.3" stroke-linecap="round">
+              <path
+                d="M24 5.5v4.6M24 34v4.6M7.5 22h4.6M35.9 22h4.6M12.4 10.4l3.3 3.3M32.3 30.3l3.3 3.3M12.4 33.6l3.3-3.3M32.3 13.7l3.3-3.3">
+              </path>
+            </g>
+            <path
+              d="M24 40.5c-4.4-3.2-7.1-5.9-7.1-9.4a4.1 4.1 0 0 1 7.1-2.2 4.1 4.1 0 0 1 7.1 2.2c0 3.5-2.7 6.2-7.1 9.4Z"
+              fill="#fff9eb"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>银龄无诈</strong>
+          <small>数字生活，有人帮</small>
+        </span>
+      </a>
+
+      <nav class="site-nav" id="siteNav" aria-label="主导航">
+        <a class="nav-link" href="/safety">手机安全课</a>
+        <a class="nav-link" href="/fraud">帮我看看消息</a>
+        <a class="nav-link" href="/family" aria-current="page">帮爸妈看</a>
+        <a class="nav-link" href="/services#emergency">求助</a>
+        <a class="nav-link" href="/profile">我的</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="display-toggle" id="quickFontToggle" type="button" aria-pressed="true" aria-label="大字模式，当前已开启">
+          <span class="display-a" aria-hidden="true">A</span>
+          <span class="display-label">大字模式</span>
+          <span class="mini-switch" aria-hidden="true"></span>
+        </button>
+        <button class="icon-btn display-more" type="button" data-open-dialog="displayDialog" aria-label="字号与显示设置"
+          title="显示设置">
+          <span data-icon="settings"></span>
+        </button>
+        <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteNav"
+          aria-label="打开菜单">
+          <span data-icon="menu"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-fraud">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="/">首页</a>
+          <span data-icon="chevron-right"></span>
+          <span>帮爸妈看</span>
+        </nav>
+        <div class="page-hero-inner">
+          <div>
+            <span class="page-hero-tag"><span data-icon="users"></span>给在外子女 · 爸妈发截图，您来核实</span>
+            <h1>爸妈发来的截图，<br />您来帮着看一眼。</h1>
+            <p class="page-lead">
+              爸妈不用装新东西，把可疑短信或微信截图发给您就行。您在这里上传识别，拿到结论后，照着整理好的转述稿打电话或发语音讲给爸妈听。
+            </p>
+          </div>
+          <div class="page-hero-note">
+            <span data-icon="phone-call"></span>
+            <p><strong>先稳住爸妈：</strong>让他们别转账、别点链接、别回拨，等您核实完再说。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section family-steps-section" aria-labelledby="familyStepsTitle">
+      <div class="container">
+        <h2 class="sr-only" id="familyStepsTitle">帮爸妈看的三步</h2>
+        <ol class="family-steps">
+          <li>
+            <span class="family-step-num">1</span>
+            <div><strong>爸妈发来截图或文字</strong><p>微信里把那张截图或聊天内容直接转给您。</p></div>
+          </li>
+          <li>
+            <span class="family-step-num">2</span>
+            <div><strong>您在这里上传识别</strong><p>传截图或粘贴文字，AI 给出结论和依据。</p></div>
+          </li>
+          <li>
+            <span class="family-step-num">3</span>
+            <div><strong>电话或语音转述</strong><p>照着「电话转述稿」念给爸妈，再提醒先别操作。</p></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section family-checker-section" aria-labelledby="familyCheckerTitle">
+      <div class="container">
+        <div class="family-checker-layout">
+          <div class="checker-card">
+            <div class="checker-head">
+              <span class="step-index" aria-hidden="true">01</span>
+              <div>
+                <h2 id="familyCheckerTitle">上传爸妈发来的截图或文字</h2>
+                <p>截图里如有姓名、证件号、银行卡号、验证码，请先打码。内容只用于这一次识别。</p>
+              </div>
+            </div>
+
+            <div class="family-upload-row">
+              <button class="btn btn-primary family-upload-btn" id="familyImageBtn" type="button">
+                <span class="btn-icon" data-icon="camera"></span>上传截图 / 拍照识别
+              </button>
+              <input type="file" id="familyImageInput" accept="image/*" hidden />
+              <span class="family-upload-hint">选好图片后自动开始识别</span>
+            </div>
+
+            <div class="family-or"><span>或者把文字粘贴进来</span></div>
+
+            <label class="sr-only" for="familyTextInput">粘贴爸妈发来的短信或聊天文字</label>
+            <div class="message-shell">
+              <textarea class="message-input" id="familyTextInput" maxlength="4000" rows="5" spellcheck="false"
+                placeholder="把爸妈转来的短信、聊天内容原样粘贴到这里……"></textarea>
+              <div class="message-meta">
+                <span id="familyCharCount">0 / 4000 字</span>
+                <span class="message-meta-note">支持短信、聊天记录、网址</span>
+              </div>
+            </div>
+            <p class="input-error" id="familyInputError" role="alert" hidden></p>
+
+            <div class="checker-toolbar">
+              <button class="tool-button" id="familyPasteBtn" type="button">
+                <span data-icon="clipboard"></span>从剪贴板粘贴
+              </button>
+              <button class="tool-button" id="familyClearBtn" type="button">
+                <span data-icon="trash"></span>清空
+              </button>
+              <span class="toolbar-status" id="familyVoiceStatus" role="status" aria-live="polite"></span>
+            </div>
+
+            <button class="analyze-button" id="familyAnalyzeBtn" type="button">
+              <span class="analyze-icon" data-icon="shield-check"></span>
+              <span class="analyze-copy">
+                <strong>开始识别这段内容</strong>
+                <small>大约需要几秒钟</small>
+              </span>
+              <span class="analyze-arrow" data-icon="arrow-right"></span>
+            </button>
+            <p id="familyStream" class="family-stream"></p>
+            <p class="checker-privacy" id="familyStatus">
+              <span data-icon="lock"></span>
+              仅用于这一次判断，不保存到服务器。识别结果仅供参考，不能替代警方判断；紧急情况请拨打 110。
+            </p>
+          </div>
+
+          <aside class="checker-aside" aria-label="转述小贴士">
+            <div class="aside-card aside-guide">
+              <span class="aside-eyebrow">转述小贴士</span>
+              <h2>电话里先说这三句</h2>
+              <ol class="mini-steps">
+                <li>
+                  <span class="mini-step-number">1</span>
+                  <div><strong>先让爸妈停手</strong><p>「先别转账、别点链接、别回电话，我帮您看过了再说。」</p></div>
+                </li>
+                <li>
+                  <span class="mini-step-number">2</span>
+                  <div><strong>用大白话讲原因</strong><p>把「电话转述稿」里最关键的一两条念出来就好。</p></div>
+                </li>
+                <li>
+                  <span class="mini-step-number">3</span>
+                  <div><strong>再约一个核实动作</strong><p>一起打 96110，或通过官方 App、官方电话核实。</p></div>
+                </li>
+              </ol>
+              <p class="aside-footnote">别责备爸妈，慢慢说；被骗从来不是他们的错。</p>
+            </div>
+
+            <div class="aside-note">
+              <span data-icon="shield-alert"></span>
+              <p><strong>识别只是参考。</strong>即使显示「暂未见明显风险」，涉及转账、验证码、屏幕共享时，仍要跟爸妈确认对方身份。</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section result-section" id="familyResultSection" hidden aria-labelledby="familyResultHeading">
+      <div class="container">
+        <div class="result-card" id="familyResultCard"></div>
+        <p class="result-disclaimer">
+          <span data-icon="info"></span>
+          以上为银龄无诈根据常见骗术特征与模型判断给出的识别结果，仅供参考。请勿仅凭此结果进行转账或提供个人信息；紧急情况请拨打 110。
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="银龄无诈首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <circle cx="24" cy="22" r="8.6" fill="#f1c35d"></circle>
+              <g stroke="#fff9eb" stroke-width="2.3" stroke-linecap="round">
+                <path
+                  d="M24 5.5v4.6M24 34v4.6M7.5 22h4.6M35.9 22h4.6M12.4 10.4l3.3 3.3M32.3 30.3l3.3 3.3M12.4 33.6l3.3-3.3M32.3 13.7l3.3-3.3">
+                </path>
+              </g>
+              <path
+                d="M24 40.5c-4.4-3.2-7.1-5.9-7.1-9.4a4.1 4.1 0 0 1 7.1-2.2 4.1 4.1 0 0 1 7.1 2.2c0 3.5-2.7 6.2-7.1 9.4Z"
+                fill="#fff9eb"></path>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>银龄无诈</strong>
+            <small>数字生活，有人帮</small>
+          </span>
+        </a>
+        <p class="footer-tagline">为长辈准备的公益数字助老服务。大字、慢一点、说清楚，是我们做每一件事的起点。</p>
+      </div>
+      <div>
+        <h3 class="footer-heading">常用入口</h3>
+        <ul class="footer-links">
+          <li><a href="/fraud">反诈识别</a></li>
+          <li><a href="/family">帮爸妈看</a></li>
+          <li><a href="/services">便民服务</a></li>
+          <li><a href="/learn">手机课堂</a></li>
+          <li><a href="/safety">手机安全小课堂</a></li>
+          <li><a href="/profile">我的设置</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="footer-heading">紧急电话</h3>
+        <p class="footer-phone"><strong>110</strong><span>报警求助</span></p>
+        <p class="footer-phone"><strong>120</strong><span>急救电话</span></p>
+        <p class="footer-phone"><strong>96110</strong><span>反诈专线</span></p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span id="footerYear">2026</span> 银龄无诈 · 可体验公益数字助老服务（现阶段版本）</p>
+      <p>识别建议仅供参考，紧急情况请及时报警。</p>
+      <a href="https://beian.miit.gov.cn/" target="_blank">备案号:浙ICP备2025216310号</a>
+    </div>
+  </footer>
+</body>
+
+</html>

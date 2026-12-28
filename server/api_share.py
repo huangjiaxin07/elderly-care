@@ -57,13 +57,16 @@ def _build_text(payload):
     """拼成一条可以直接发给家人的消息。"""
     level = payload["level"]
     label = LEVEL_LABELS.get(level, "需要留意")
-    lines = ["【银龄无诈】我收到一条可疑消息，想请你帮我看看。", ""]
+    calm = level in ("low", "none")
+    lines = [("【银龄无诈】我收到一条消息，想请家人帮我看看。" if calm
+              else "【银龄无诈】我收到一条可疑消息，想请家人帮我看看。"), ""]
     lines.append("结论：{}（风险 {} 分 / 100）".format(label, payload["score"]))
     if payload["hint"]:
         lines.append("判断：{}".format(payload["hint"]))
+    lines.append("麻烦您用「帮爸妈看」上传这条截图或文字，再打电话或发语音把结论讲给我听。")
     if payload["reasons"]:
-        lines.append("可疑点：")
-        for index, reason in enumerate(payload["reasons"], start=1):
+        lines.append("判断依据：" if calm else "可疑点：")
+        for index, reason in enumerate(payload["reasons"][:4], start=1):
             lines.append("{}. {}".format(index, reason))
     if payload["advice"]:
         lines.append("建议：{}".format(payload["advice"]))
@@ -71,14 +74,11 @@ def _build_text(payload):
         lines.append("先做这几件事：")
         for index, action in enumerate(payload["actions"], start=1):
             lines.append("{}. {}".format(index, action))
-    if payload["mantra"]:
-        lines.append("记住：{}".format(payload["mantra"]))
     if payload["preview"]:
         lines.append("")
         lines.append("原文摘要：{}".format(payload["preview"]))
     lines.append("")
     lines.append("凡是要求转账、点链接、给验证码的，先打电话核实，或拨 96110。")
-    lines.append("—— 用银龄无诈识别，结果仅供参考，不替代警方判断。")
     return "\n".join(lines)
 
 
