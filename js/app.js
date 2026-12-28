@@ -1419,6 +1419,7 @@
     const path = location.pathname.replace(/\/$/, "") || "/";
     const items = [
       { href: "/fraud", label: "帮我看看消息", icon: "search-shield", match: "/fraud" },
+      { href: "/family", label: "帮爸妈看", icon: "users", match: "/family" },
       { href: "/services#emergency", label: "求助", icon: "siren", match: "/services" },
       { href: "/profile", label: "我的", icon: "user", match: "/profile" },
     ];
