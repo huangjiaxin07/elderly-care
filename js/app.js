@@ -1136,14 +1136,19 @@
     wrapper.innerHTML = `
       <dialog class="modal family-share-dialog" id="familyShareDialog" aria-labelledby="familyShareTitle">
         <div class="modal-shell">
-          <button class="modal-close" type="button" data-close-dialog aria-label="关闭告诉家人">
+          <button class="modal-close" type="button" data-close-dialog aria-label="关闭让家人帮我看">
             <span data-icon="close"></span>
           </button>
           <div class="modal-heading">
-            <p class="eyebrow">告诉家人</p>
-            <h2 id="familyShareTitle">选一位家人，一键发短信</h2>
-            <p>会自动填好收件人和整理好的识别结果，您只需在短信里点「发送」。</p>
+            <p class="eyebrow">让家人帮我看</p>
+            <h2 id="familyShareTitle">把截图和结论发给子女，请他们帮您再确认</h2>
+            <p>会自动填好收件人和整理好的结果，您只需在短信里点「发送」。</p>
           </div>
+          <ol class="family-help-steps">
+            <li><span>1</span>把可疑消息截图或文字发给孩子</li>
+            <li><span>2</span>孩子用「帮爸妈看」上传，再核实一次</li>
+            <li><span>3</span>请孩子打电话或发语音把结论讲给您听</li>
+          </ol>
           <div class="family-contact-list" id="familyContactList"></div>
           <details class="share-preview">
             <summary><span data-icon="message"></span>先看看要发送的短信内容</summary>
@@ -1158,7 +1163,7 @@
             </button>
             <button class="btn btn-ghost" type="button" data-close-dialog>先不发</button>
           </div>
-          <p class="modal-footnote"><span data-icon="lock"></span>短信由您手机里的短信应用发出；整理文案时可能会调用分享服务，内容 7 天后自动清理。</p>
+          <p class="modal-footnote"><span data-icon="lock"></span>短信由您手机里的短信应用发出；整理文案时可能会调用分享服务，内容 7 天后自动清理。子女可打开 <a href="/family">「帮爸妈看」</a> 上传截图。</p>
         </div>
       </dialog>`;
     document.body.appendChild(wrapper.firstElementChild);
@@ -1189,20 +1194,26 @@
   function renderFamilyContacts() {
     const list = document.getElementById("familyContactList");
     if (!list) return;
-    list.innerHTML = getContacts()
-      .map((item) => {
-        const label = escapeHTML(item.name);
-        return `
+    const contacts = getContacts();
+    list.innerHTML = contacts.length
+      ? contacts
+        .map((item) => {
+          const label = escapeHTML(item.name);
+          return `
           <button class="family-contact-option" type="button" data-family-phone="${escapeHTML(item.phone)}">
             <span class="family-contact-avatar" aria-hidden="true">${escapeHTML(Array.from(item.name)[0] || "家")}</span>
             <span class="family-contact-main">
               <strong>${label}<small>${escapeHTML(item.relation)}${item.primary ? " · 默认" : ""}</small></strong>
               <span>${escapeHTML(item.phone)}</span>
             </span>
-            <span class="family-contact-send"><span data-icon="send"></span>发短信</span>
+            <span class="family-contact-send"><span data-icon="send"></span>请他帮看</span>
           </button>`;
-      })
-      .join("");
+        })
+        .join("")
+      : `<div class="family-contact-empty">
+           <span data-icon="users"></span>
+           <p>还没有绑定家人。也可以直接点下面「只复制文字」，把结果发微信给孩子，请他用 <a href="/family">「帮爸妈看」</a> 上传截图。</p>
+         </div>`;
     hydrateIcons(list);
   }
 
@@ -1267,12 +1278,6 @@
   }
 
   async function tellFamily(options) {
-    const items = getContacts();
-    if (!items.length) {
-      showToast("先绑定一位家人的手机号，就能一键转发啦。", "warm");
-      openDialog("contactDialog");
-      return false;
-    }
     shareDraft = {
       payload: options && options.payload ? options.payload : null,
       text: String((options && options.text) || ""),
@@ -1376,6 +1381,8 @@
   }
 
   function injectEmergencyFab() {
+    // 子女「帮爸妈看」页不放悬浮求助，页面内已有 96110 联系入口
+    if (document.body.dataset.page === "family") return;
     if (document.querySelector(".emergency-fab")) return;
     const link = document.createElement("a");
     link.className = "emergency-fab";
@@ -1391,6 +1398,19 @@
         document.body.classList.toggle("footer-visible", entries[0].isIntersecting);
       }, { rootMargin: "0px 0px -10px 0px" });
       observer.observe(footer);
+    }
+    // 结果出现时立刻收起悬浮按钮，结果被清空/重新输入时再显示
+    const resultSection = document.getElementById("resultSection");
+    const resultCard = document.getElementById("resultCard");
+    if (resultSection && typeof MutationObserver !== "undefined") {
+      const sync = () => {
+        const visible = !resultSection.hidden && Boolean(resultCard && resultCard.innerHTML.trim());
+        document.body.classList.toggle("result-visible", visible);
+        link.hidden = visible;
+      };
+      new MutationObserver(sync).observe(resultSection, { attributes: true, attributeFilter: ["hidden"] });
+      if (resultCard) new MutationObserver(sync).observe(resultCard, { childList: true });
+      sync();
     }
   }
 

@@ -1,6 +1,6 @@
 /* 零依赖本地预览服务器：node server.js
  *
- * 干净的地址：/ 、/fraud 、/services 、/learn 、/safety 、/profile
+ * 干净的地址：/ 、/fraud 、/family 、/services 、/learn 、/safety 、/profile
  * 两种写法都认：/fraud 和 /fraud/ 都返回同一页（页面内部一律用 / 开头的绝对路径，
  * 所以带不带结尾斜杠都能正确加载 css、js、音频）。
  * 旧地址 301 过去：/fraud.html -> /fraud，/index.html -> /
@@ -30,7 +30,7 @@ const MIME = {
 };
 
 // 只有这些名字会被当成页面（防止 /css 这类路径被误拼成 css.html）
-const PAGES = new Set(["index", "fraud", "services", "learn", "safety", "family", "profile"]);
+const PAGES = new Set(["index", "fraud", "family", "services", "learn", "safety", "profile"]);
 
 function sendText(response, status, text, headers = {}) {
   response.writeHead(status, {

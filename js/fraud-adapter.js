@@ -29,6 +29,8 @@
     risk: "可疑内容",
   };
 
+  const LEVELS = new Set(["high", "medium", "low", "none"]);
+
   // high/medium 是风险提醒（警示图标）；low/none 的依据是「为什么安全」，配安心对勾
   const FINDING_ICON_BY_LEVEL = {
     high: "alert",
@@ -173,8 +175,6 @@
       engine: "ai",
     };
   }
-
-  const LEVELS = new Set(["high", "medium", "low", "none"]);
 
   function buildMarkedHTML(text, highlights) {
     if (!text) return "";

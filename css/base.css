@@ -2138,3 +2138,43 @@ body { line-height: 1.7; }
 /* 2026-12-26 悬浮按钮避让：滚到页脚时隐藏；手机端用标签栏的求助代替悬浮按钮 */
 body.footer-visible .emergency-fab, body.footer-visible .voice-toggle { opacity: 0; pointer-events: none; }
 @media (max-width: 760px) { .emergency-fab { display: none; } }
+
+/* 识别结果出现时收起底部悬浮求助按钮，避免压住正文；96110 已在结果卡内醒目给出 */
+body.result-visible .emergency-fab,
+body.result-visible .emergency-fab[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body.result-visible .voice-toggle { bottom: 16px !important; }
+/* 同时给正文底部留出安全距离，任何固定元素都不会盖住第 4 条依据 */
+body.result-visible .result-section { padding-bottom: 120px; }
+body.result-visible .site-footer { padding-bottom: 120px; }
+
+/* 2026-12-28 「让家人帮我看」三步引导与未绑定家人提示 */
+.family-help-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.85rem 0 1rem;
+  padding: 0.8rem 0.95rem;
+  background: var(--surface-green);
+  border: 1px solid rgba(20, 107, 86, 0.14);
+  border-radius: 12px;
+  list-style: none;
+}
+.family-help-steps li { display: flex; align-items: center; gap: 0.55rem; font-size: 0.84rem; line-height: 1.5; }
+.family-help-steps li span {
+  display: grid; place-items: center; width: 24px; height: 24px; flex: none;
+  color: var(--brand-dark); background: var(--surface); border: 1px solid rgba(20, 107, 86, 0.18);
+  border-radius: 50%; font-size: 0.74rem; font-weight: 800;
+}
+.family-contact-empty {
+  display: flex; align-items: flex-start; gap: 0.65rem;
+  padding: 0.9rem 1rem; color: var(--ink-soft);
+  background: var(--surface-soft); border: 1px dashed var(--line-strong); border-radius: 12px;
+  font-size: 0.84rem; line-height: 1.6;
+}
+.family-contact-empty [data-icon] { color: var(--brand); font-size: 1.2rem; flex: none; }
+.family-contact-empty a, .modal-footnote a { color: var(--brand-dark); font-weight: 700; }

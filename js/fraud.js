@@ -22,31 +22,11 @@
   const RISK_ICONS = {
     high: "alert",
     medium: "alert-circle",
-    low: "info",
-    none: "shield-check",
+    low: "check-circle",
+    none: "check-circle",
   };
-  const TYPE_LABELS = {
-    link: "可疑网址",
-    authority: "冒充机关",
-    "safe-account": "安全账户",
-    transfer: "要求转账",
-    credentials: "索要验证码",
-    "screen-share": "屏幕共享",
-    urgency: "催促施压",
-    secrecy: "要求保密",
-    "fake-service": "冒充客服",
-    refund: "退款理赔",
-    lure: "利益诱惑",
-    "prize-fee": "先交费",
-    family: "冒充亲友",
-    investment: "高收益投资",
-    health: "夸大疗效",
-    privacy: "索要信息",
-    "remote-app": "陌生软件",
-    "contact-channel": "私下联系",
-    threat: "言语威胁",
-    "ai-face": "AI 换脸",
-  };
+  const WARNING_ICONS = new Set(["alert", "alert-circle", "shield-alert"]);
+  const Adapter = window.FraudAdapter;
   let currentResult = null;
   let analyzing = false;
   let speechRecognition = null;
@@ -54,43 +34,6 @@
   let voiceBaseText = "";
   let clearHistoryArmed = false;
   let clearHistoryTimer = null;
-
-  function adaptAiResult(ai, text) {
-    const levelMap = {
-      high: "高度可疑",
-      medium: "值得留意",
-      low: "轻微异常",
-      none: "暂未见明显风险"
-    };
-    // AI返回 reasons[] → 前端 findings[]
-    const severity = ai.level === "none" ? "low" : ai.level;
-    const findings = (ai.reasons || []).map(reason => ({
-      title: reason,
-      icon: "alert",
-      severity: severity,
-      explain: "",
-      evidence: []
-    }));
-
-    // AI 新版会返回 actions[]（2–4 条可照做的短句），旧的只返回 advice，两者都兼容
-    const actionList = Array.isArray(ai.actions) && ai.actions.length
-      ? ai.actions.slice(0, 4).map((item) => String(item).trim()).filter(Boolean)
-      : (ai.advice ? [ai.advice] : []);
-
-    return {
-      headline: ai.hint,
-      summary: ai.hint,
-      level: ai.level,
-      label: levelMap[ai.level] ?? "未知风险",
-      score: ai.score,
-      findings: findings,
-      actions: actionList,
-      text: text,
-      highlights: [],
-      mantra: "凡是要求转账的，先挂断再核实。",
-      engine: "ai",
-    };
-  }
 
   // 固定结论用预合成的语音，音色统一、点击后零等待；
   // 只有三档，不念分数（分数是给眼睛看的，「95 分」容易被听成「95%」）。
@@ -134,6 +77,13 @@
       error.hidden = true;
       error.textContent = "";
     }
+  }
+  function setResultVisible(visible) {
+    const show = Boolean(visible);
+    document.body.classList.toggle("result-visible", show);
+    // DOM 层同步隐藏悬浮求助，避免 CSS 缓存/加载失败时仍压住结果正文
+    const fab = document.querySelector(".emergency-fab");
+    if (fab) fab.hidden = show;
   }
   function setAnalyzing(value) {
     analyzing = value;
@@ -230,7 +180,7 @@
         }
       }
       if (!aiRaw) throw new Error("AI 没有返回可用结果");
-      const result = adaptAiResult(aiRaw, text);
+      const result = Adapter.adaptAiResult(aiRaw, text);
 
       currentResult = result;
       renderResult(result);
@@ -245,6 +195,7 @@
       const section = $("#resultSection");
       if (section) {
         section.hidden = false;
+        setResultVisible(true);
         window.setTimeout(() => {
           const heading = $("#resultHeading");
           if (heading) heading.focus({ preventScroll: true });
@@ -277,6 +228,7 @@
         }
         const localSection = $("#resultSection");
         if (localSection) localSection.hidden = false;
+        setResultVisible(true);
         NY.showToast("AI 暂不可用，已用本地规则判断", "warm");
         speakResultSummary(local);
       } else {
@@ -341,13 +293,17 @@
                 )
                 .join("")}</div>`
               : "";
+          // 0 分 / low 档是「为什么这样判断」，一律安心对勾 + 绿色卡片；
+          // 即使读取到旧版历史记录里残留的 alert 图标也会被纠正。
+          const severity = calm ? "low" : (finding.severity || "high");
+          const icon = calm ? "check-circle" : (finding.icon || "alert");
           return `
-              <article class="finding-card finding-${finding.severity}">
-                <span class="finding-card-icon"><span data-icon="${finding.icon || "alert"}"></span></span>
+              <article class="finding-card finding-${severity}">
+                <span class="finding-card-icon"><span data-icon="${icon}"></span></span>
                 <div class="finding-card-content">
                   <div class="finding-title-row">
                     <h4>${NY.escapeHTML(finding.title)}</h4>
-                    ${calm ? "" : `<span class="finding-severity ${finding.severity}">${severityText[finding.severity] || "值得留意"}</span>`}
+                    ${calm ? "" : `<span class="finding-severity ${severity}">${severityText[severity] || "值得留意"}</span>`}
                   </div>
                   <p>${NY.escapeHTML(finding.explain)}</p>
                   ${evidence}
@@ -375,18 +331,23 @@
           `<li><span class="action-number">${index + 1}</span><p>${NY.escapeHTML(action)}</p></li>`
       )
       .join("");
-    const marked = buildMarkedHTML(result.text, result.highlights);
+    const marked = Adapter.buildMarkedHTML(result.text, result.highlights);
     const hasHighlights = result.highlights && result.highlights.length > 0;
     const openAttribute = result.level === "high" ? " open" : "";
     const fromImage = Boolean(result.fromImage);
     const reviewTitle = fromImage ? "图片里的文字" : (hasHighlights ? "原文里这些话要当心" : "再看一眼原文");
+    const noMarkNote = calm
+      ? "未发现需要特别标记的语句，这条暂时没有要标出的可疑内容"
+      : (result.findings.length
+        ? "当前版本未能在原文中定位到对应语句，请对照上面的依据自行核对"
+        : "未发现需要特别标记的语句");
     const reviewHint = fromImage ? (result.text ? "AI 读出的文字" : "没有读到文字")
-      : (hasHighlights ? "共标记 " + result.highlights.length + " 处" : "暂无标记");
+      : (hasHighlights ? "共标记 " + result.highlights.length + " 处" : "已显示原文");
     const reviewLegend = hasHighlights
-      ? `<div class="marked-legend"><span class="legend-mark"></span>${isLocal ? "带底色的文字是本地规则匹配到的" : "带底色的文字是 AI 找到的可疑内容"}</div>`
+      ? `<div class="marked-legend"><span class="legend-mark"></span>${isLocal ? "带底色的文字是本地规则匹配到的" : "带底色的文字是依据中定位到的可疑内容"}</div>`
       : (fromImage
         ? `<div class="marked-legend safe"><span data-icon="check-circle"></span>以上是 AI 从图片里读出来的文字，请核对有没有读错</div>`
-        : `<div class="marked-legend safe"><span data-icon="check-circle"></span>未发现需要特别标记的语句</div>`);
+        : `<div class="marked-legend safe"><span data-icon="${calm ? "check-circle" : "info"}"></span>${noMarkNote}</div>`);
     card.innerHTML = `
       <div class="result-summary risk-${result.level}" style="--score:${result.score}">
         <div class="result-gauge" role="img" aria-label="风险评分 ${result.score} 分，满分 100 分，${result.label}">
@@ -409,7 +370,7 @@
               <span class="btn-icon" data-icon="volume"></span>读给我听
             </button>
             <button class="btn btn-secondary btn-sm" type="button" data-result-share>
-              <span class="btn-icon" data-icon="share"></span>告诉家人
+              <span class="btn-icon" data-icon="share"></span>让家人帮我看
             </button>
             <button class="btn btn-ghost btn-sm" type="button" data-result-again>
               <span class="btn-icon" data-icon="refresh"></span>重新识别
@@ -422,7 +383,7 @@
         <p class="verdict-sub">${verdict.sub}</p>
         <div class="verdict-actions">
           <a class="verdict-btn verdict-call${callClass}" href="tel:96110"><span data-icon="phone-call"></span>${callLabel}</a>
-          <button class="verdict-btn verdict-share" type="button" data-result-share><span data-icon="share"></span>告诉家人</button>
+          <button class="verdict-btn verdict-share" type="button" data-result-share><span data-icon="share"></span>让家人帮我看</button>
         </div>
       </div>
       <div class="result-mantra">
@@ -471,40 +432,13 @@
         </div>
       </div>`;
     NY.icons(card);
-  }
-  function buildMarkedHTML(text, highlights) {
-    if (!text) return "";
-    if (!highlights || !highlights.length) {
-      return NY.escapeHTML(text);
+    // 兜底扫描：0 分 / low 档结果卡内不允许出现任何警告三角
+    if (calm) {
+      card.querySelectorAll(".finding-card-icon [data-icon]").forEach((el) => {
+        if (WARNING_ICONS.has(el.getAttribute("data-icon"))) el.setAttribute("data-icon", "check-circle");
+      });
+      NY.icons(card);
     }
-    const safeRanges = highlights
-      .filter((item) => Number.isFinite(item.start) && Number.isFinite(item.end))
-      .map((item) => ({ ...item, start: Math.max(0, item.start), end: Math.min(text.length, item.end) }))
-      .filter((item) => item.end > item.start)
-      .sort((a, b) => a.start - b.start);
-    let html = "";
-    let cursor = 0;
-    for (const item of safeRanges) {
-      if (item.start < cursor) continue;
-      html += NY.escapeHTML(text.slice(cursor, item.start));
-      const label = item.type === "link" ? "可疑网址" : TYPE_LABELS[item.type] || "可疑内容";
-      html += `<mark class="risk-mark${item.type === "link" ? " risk-mark-link" : ""}" title="${label}">${NY.escapeHTML(
-        text.slice(item.start, item.end)
-      )}</mark>`;
-      cursor = item.end;
-    }
-    html += NY.escapeHTML(text.slice(cursor));
-    return html;
-  }
-  function buildSpeechText(result) {
-    const findings = result.findings.length
-      ? `发现${result.findings.length}个可疑点：${result.findings
-        .slice(0, 3)
-        .map((finding) => finding.title)
-        .join(";")}。`
-      : "没有发现常见的诈骗话术。";
-    const actions = result.actions.map((action, index) => `第${index + 1},${action}`).join(" ");
-    return `识别结果是${result.label}，风险评分${result.score}分。${result.summary}${findings}${actions} 记住一句话：${result.mantra}`;
   }
   // 与服务端 POST /api/share 的入参保持一致；断网时由本地文案兜底
   function buildSharePayload(result) {
@@ -523,27 +457,29 @@
   }
 
   function buildShareText(result) {
-    const lines = ["【银龄无诈】我收到一条可疑消息，想请你帮我看看。", ""];
+    const calm = result.level === "low" || result.level === "none";
+    const lines = [calm
+      ? "【银龄无诈】我收到一条消息，想请家人帮我看看。"
+      : "【银龄无诈】我收到一条可疑消息，想请家人帮我看看。", ""];
     lines.push(`结论：${result.label || "需要留意"}（风险 ${Number(result.score) || 0} 分 / 100）`);
     if (result.summary) lines.push(`判断：${result.summary}`);
-    const reasons = (result.findings || []).map((finding) => finding.title).filter(Boolean).slice(0, 6);
+    lines.push("麻烦您用「帮爸妈看」上传这条截图或文字，再打电话或发语音把结论讲给我听。");
+    const reasons = (result.findings || []).map((finding) => finding.title).filter(Boolean).slice(0, 4);
     if (reasons.length) {
-      lines.push("可疑点：");
+      lines.push(calm ? "判断依据：" : "可疑点：");
       reasons.forEach((reason, index) => lines.push(`${index + 1}. ${reason}`));
     }
     if (result.actions && result.actions.length) {
       lines.push("先做这几件事：");
-      result.actions.forEach((action, index) => lines.push(`${index + 1}. ${action}`));
+      result.actions.slice(0, 4).forEach((action, index) => lines.push(`${index + 1}. ${action}`));
     }
-    if (result.mantra) lines.push(`记住：${result.mantra}`);
-    const preview = String(result.text || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    const preview = String(result.text || "").replace(/\s+/g, " ").trim().slice(0, 90);
     if (preview) {
       lines.push("");
       lines.push(`原文摘要：${preview}`);
     }
     lines.push("");
     lines.push("凡是要求转账、点链接、给验证码的，先打电话核实，或拨 96110。");
-    lines.push("—— 用银龄无诈识别，结果仅供参考，不替代警方判断。");
     return lines.join("\n");
   }
   function renderHistory() {
@@ -602,6 +538,7 @@
     const section = $("#resultSection");
     if (section) {
       section.hidden = false;
+      setResultVisible(true);
       window.setTimeout(() => {
         const heading = $("#resultHeading");
         if (heading) heading.focus({ preventScroll: true });
@@ -620,6 +557,7 @@
     setInputError("");
     const section = $("#resultSection");
     if (section) section.hidden = true;
+    setResultVisible(false);
     const status = $("#analysisStatus");
     if (status) status.textContent = "输入内容已清空。";
     input.focus();
@@ -632,6 +570,7 @@
     setInputError("");
     const section = $("#resultSection");
     if (section) section.hidden = true;
+    setResultVisible(false);
     const status = $("#analysisStatus");
     if (status) status.textContent = "示例内容已填入，可以开始识别。";
     NY.showToast("示例已经填好了，点“开始 AI 识别”试试。", "warm");
@@ -812,7 +751,7 @@
     card.addEventListener("click", (event) => {
       const readButton = event.target.closest("[data-result-read]");
       if (readButton) {
-        if (currentResult) NY.speakText(buildSpeechText(currentResult), readButton);
+        if (currentResult) NY.speakText(Adapter.buildSpeechText(currentResult), readButton);
         return;
       }
       const shareButton = event.target.closest("[data-result-share]");
@@ -821,7 +760,7 @@
           NY.tellFamily({
             payload: buildSharePayload(currentResult),
             text: buildShareText(currentResult),
-            title: "银龄无诈 · 反诈识别结果",
+            title: "银龄无诈 · 让家人帮我看",
           });
         }
         return;
@@ -831,6 +770,7 @@
         const input = $("#messageInput");
         const section = $("#resultSection");
         if (section) section.hidden = true;
+        setResultVisible(false);
         if (input) {
           input.focus();
           input.scrollIntoView({
@@ -916,7 +856,7 @@
       if (!aiRaw) throw new Error("AI 没有返回可用结果");
       const label = file.name ? "【图片】" + file.name : "【图片】";
       const ocrText = String(aiRaw.text || "").trim();
-      const result = adaptAiResult(aiRaw, ocrText || label);
+      const result = Adapter.adaptAiResult(aiRaw, ocrText || label);
       result.fromImage = true;
       result.imageName = label;
       currentResult = result;
@@ -928,6 +868,7 @@
       const section = $("#resultSection");
       if (section) {
         section.hidden = false;
+        setResultVisible(true);
         window.setTimeout(() => {
           const heading = $("#resultHeading");
           if (heading) heading.focus({ preventScroll: true });

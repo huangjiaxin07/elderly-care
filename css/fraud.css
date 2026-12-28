@@ -1784,3 +1784,20 @@
 /* 2026-12-26 low/none 时把 96110 按钮弱化为次要按钮 */
 .verdict-btn.verdict-call-soft { background: var(--surface); color: var(--brand); border-color: var(--brand); }
 .verdict-low .verdict-call-soft:hover, .verdict-none .verdict-call-soft:hover { background: var(--brand-soft); }
+
+/* 2026-12-28 low/none 的「判断依据」是安心说明，一律用绿色对勾，不出现警告三角或红色边框 */
+.finding-card.finding-low { border-left-color: var(--safe); background: var(--surface); }
+.finding-card.finding-low .finding-card-icon { color: var(--safe); background: var(--safe-soft); }
+.finding-card.finding-low .finding-title-row h4 { color: var(--ink); }
+.marked-legend [data-icon="info"] { color: #81550d; }
+
+/* 子女帮看入口卡 */
+.aside-family { background: var(--brand-pale); border-color: rgba(20, 107, 86, 0.16); }
+.aside-family .aside-help-icon { color: var(--brand-dark); background: var(--surface); border-color: rgba(20, 107, 86, 0.14); }
+.aside-family h2 { font-family: var(--font-display); font-size: 1.15rem; }
+.aside-family > p { margin-top: 0.3rem; color: var(--ink-soft); font-size: 0.76rem; line-height: 1.6; }
+.aside-family-link {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  margin-top: 0.75rem; color: var(--brand-dark); font-size: 0.8rem; font-weight: 700; text-decoration: none;
+}
+.aside-family-link:hover { text-decoration: underline; }

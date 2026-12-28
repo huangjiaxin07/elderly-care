@@ -6,7 +6,7 @@
   "use strict";
   const NY = window.YinLing;
   const Adapter = window.FraudAdapter;
-  const RISK_ICONS = { high: "alert", medium: "alert-circle", low: "check", none: "shield-check" };
+  const RISK_ICONS = { high: "alert", medium: "alert-circle", low: "check-circle", none: "check-circle" };
   const SAMPLES = {
     authority: "我是市公安局民警，您的银行卡涉嫌洗钱，请立即将存款转入安全账户接受资金清查，否则将冻结账户。这件事要保密，不要告诉家人，也别挂电话。",
     property: "【物业缴费通知】各位业主，本月物业费请通过小区官方公众号缴纳，工作人员不会索要银行卡密码或短信验证码，如有疑问请拨打物业前台电话核实。",
@@ -243,13 +243,17 @@
       ? "暂时没发现明显问题，可以先让爸妈放心。"
       : "这条消息不太对劲，先让爸妈停手别操作。";
     const findingsHtml = result.findings.length
-      ? result.findings.map((finding) => `
-          <article class="finding-card finding-${finding.severity}">
-            <span class="finding-card-icon"><span data-icon="${finding.icon || "check"}"></span></span>
+      ? result.findings.map((finding) => {
+          const severity = calm ? "low" : (finding.severity || "high");
+          const icon = calm ? "check-circle" : (finding.icon || "alert");
+          return `
+          <article class="finding-card finding-${severity}">
+            <span class="finding-card-icon"><span data-icon="${icon}"></span></span>
             <div class="finding-card-content">
               <div class="finding-title-row"><h4>${escape(finding.title)}</h4></div>
             </div>
-          </article>`).join("")
+          </article>`;
+        }).join("")
       : `<div class="safe-finding-panel"><span class="safe-finding-icon"><span data-icon="shield-check"></span></span>
            <div><h4>没有发现常见的诈骗话术</h4><p>仍请确认对方身份，不要因为「看起来正常」就转账。</p></div>
          </div>`;

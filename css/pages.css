@@ -1635,9 +1635,23 @@
 .input-path-text small { font-size: .82rem; color: var(--ink-soft); }
 .hero-learn-link { margin-top: .9rem; font-size: .95rem; }
 .hero-learn-link a { color: var(--brand); font-weight: 700; }
+.hero-learn-sep { margin: 0 .45rem; color: var(--ink-faint); }
 .hero-privacy-note { margin-top: .5rem; font-size: .88rem; color: var(--ink-soft); }
 @media (max-width: 760px) {
   .input-paths { grid-template-columns: 1fr; }
   .hero-main-cta { font-size: 1.2rem; min-height: 70px; }
   .hero { padding-top: 1.5rem; }
+}
+
+/* ===== 手机安全小课堂首页推荐 ===== */
+.learn-note.safety-promo {
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 1.2rem;
+  gap: .8rem 1rem;
+}
+.learn-note.safety-promo p { flex: 1 1 26rem; }
+.learn-note.safety-promo .btn { margin-left: auto; flex: 0 0 auto; }
+@media (max-width: 760px) {
+  .learn-note.safety-promo .btn { width: 100%; margin-left: 0; }
 }
