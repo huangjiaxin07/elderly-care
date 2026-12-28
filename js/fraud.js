@@ -338,9 +338,7 @@
     const reviewTitle = fromImage ? "图片里的文字" : (hasHighlights ? "原文里这些话要当心" : "再看一眼原文");
     const noMarkNote = calm
       ? "未发现需要特别标记的语句，这条暂时没有要标出的可疑内容"
-      : (result.findings.length
-        ? "当前版本未能在原文中定位到对应语句，请对照上面的依据自行核对"
-        : "未发现需要特别标记的语句");
+      : "当前版本未能在原文中定位到对应语句，请对照上面的依据自行核对";
     const reviewHint = fromImage ? (result.text ? "AI 读出的文字" : "没有读到文字")
       : (hasHighlights ? "共标记 " + result.highlights.length + " 处" : "已显示原文");
     const reviewLegend = hasHighlights
@@ -413,8 +411,8 @@
             <div class="findings-head">
               <span class="result-step">01</span>
               <div>
-                <h3>${findingCount ? (calm ? "为什么这样判断" : (isLocal ? "本地规则发现的可疑点" : "AI 发现的可疑点")) : (isLocal ? "本地规则检查了什么" : "AI 检查了什么")}</h3>
-                <p>${findingCount ? (calm ? "下面是判断的依据，不是可疑点。" : `一共发现 ${findingCount} 处，按重要程度排列。`) : "没有匹配到常见骗术特征，请仍保持谨慎。"}</p>
+                <h3>${findingCount ? (calm ? "判断依据" : (isLocal ? "本地规则发现的可疑点" : "AI 发现的可疑点")) : (isLocal ? "本地规则检查了什么" : "AI 检查了什么")}</h3>
+                <p>${findingCount ? (calm ? "下面是为什么这样判断的依据，不是可疑点。" : `一共发现 ${findingCount} 处，按重要程度排列。`) : "没有匹配到常见骗术特征，请仍保持谨慎。"}</p>
               </div>
             </div>
             <div class="findings-list">${findingsHtml}</div>

@@ -270,7 +270,7 @@
       ? `<div class="marked-legend"><span class="legend-mark"></span>带底色的文字是依据中定位到的可疑内容</div>`
       : `<div class="marked-legend safe"><span data-icon="${calm ? "check-circle" : "info"}"></span>${
           calm ? "未发现需要特别标记的语句，这条暂时没有要标出的可疑内容"
-            : (result.findings.length ? "当前版本未能在原文中定位到对应语句，请对照上面的依据自行核对" : "未发现需要特别标记的语句")
+            : "当前版本未能在原文中定位到对应语句，请对照上面的依据自行核对"
         }</div>`;
 
     card.innerHTML = `
@@ -362,8 +362,8 @@
             <div class="findings-head">
               <span class="result-step">01</span>
               <div>
-                <h3>${calm ? "为什么这样判断" : (isLocal ? "本地规则发现的可疑点" : "AI 发现的可疑点")}</h3>
-                <p>${calm ? "下面是判断的依据，不是可疑点。" : `一共发现 ${result.findings.length} 处，按重要程度排列。`}</p>
+                <h3>${calm ? "判断依据" : (isLocal ? "本地规则发现的可疑点" : "AI 发现的可疑点")}</h3>
+                <p>${calm ? "下面是为什么这样判断的依据，不是可疑点。" : `一共发现 ${result.findings.length} 处，按重要程度排列。`}</p>
               </div>
             </div>
             <div class="findings-list">${findingsHtml}</div>
