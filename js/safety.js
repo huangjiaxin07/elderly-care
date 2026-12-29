@@ -20,8 +20,8 @@
       video: {
         src: "/assets/safety/lesson-1.mp4",
         poster: "/assets/safety/lesson-1-poster.png",
-        title: "冒充公检法诈骗（无声演示视频）",
-        caption: "约 18 秒的无声演示：记住「真公安不会电话办案，也没有安全账户」。看完再照着下面一步一步做。",
+        title: "冒充公检法诈骗（讲解视频）",
+        caption: "约 30 秒的讲解视频：记住「真公安不会电话办案，也没有安全账户」。看完再照着下面一步一步做。",
       },
       scene: "接到陌生电话，对方自称「公安民警」「检察官」，说您的银行卡涉嫌洗钱，要您把钱转到「安全账户」接受资金清查，还让您保密、别挂电话。",
       steps: [
@@ -66,8 +66,8 @@
       video: {
         src: "/assets/safety/lesson-2.mp4",
         poster: "/assets/safety/lesson-2-poster.png",
-        title: "冒充客服退款诈骗（无声演示视频）",
-        caption: "约 18 秒的无声演示：退款理赔不用先转账，也不用给验证码。",
+        title: "冒充客服退款诈骗（讲解视频）",
+        caption: "约 30 秒的讲解视频：退款理赔不用先转账，也不用给验证码。",
       },
       scene: "有人说自己是快递公司或网店客服，说您的快递丢了、商品有质量问题，要给您「双倍理赔」「退款」，让您点链接、加微信，或者要您的银行卡号和验证码。",
       steps: [
@@ -112,8 +112,8 @@
       video: {
         src: "/assets/safety/lesson-3.mp4",
         poster: "/assets/safety/lesson-3-poster.png",
-        title: "养老理财诈骗（无声演示视频）",
-        caption: "约 18 秒的无声演示：天上不会掉馅饼，稳赚不赔是陷阱。",
+        title: "养老理财诈骗（讲解视频）",
+        caption: "约 30 秒的讲解视频：天上不会掉馅饼，稳赚不赔是陷阱。",
       },
       scene: "有人邀请您去听「养老理财讲座」、领免费鸡蛋，推荐「养老项目」「养老公寓」投资，说一年能赚很多，还保证「稳赚不赔、保本保息」。",
       steps: [
@@ -158,8 +158,8 @@
       video: {
         src: "/assets/safety/lesson-4.mp4",
         poster: "/assets/safety/lesson-4-poster.png",
-        title: "熟人冒充借钱诈骗（无声演示视频）",
-        caption: "约 18 秒的无声演示：熟人借钱，也要先打个电话问一句。",
+        title: "熟人冒充借钱诈骗（讲解视频）",
+        caption: "约 30 秒的讲解视频：熟人借钱，也要先打个电话问一句。",
       },
       scene: "微信里突然有个「亲戚」「老同事」说换号了，要您转一笔钱应急。头像和说话的语气都很像熟人，其实是骗子冒充的。",
       steps: [
@@ -204,8 +204,8 @@
       video: {
         src: "/assets/safety/lesson-5.mp4",
         poster: "/assets/safety/lesson-5-poster.png",
-        title: "冒充医保工作人员诈骗（无声演示视频）",
-        caption: "约 18 秒的无声演示：医保有问题，打的电话自己查，不要点陌生链接。",
+        title: "冒充医保工作人员诈骗（讲解视频）",
+        caption: "约 30 秒的讲解视频：医保有问题，打的电话自己查，不要点陌生链接。",
       },
       scene: "接到电话或短信，对方自称医保局工作人员，说您的医保卡被违规使用、涉嫌洗钱，要您把钱转到「安全账户」，或者点击链接办理。",
       steps: [
@@ -250,8 +250,8 @@
       video: {
         src: "/assets/safety/lesson-6.mp4",
         poster: "/assets/safety/lesson-6-poster.png",
-        title: "AI换脸视频诈骗（无声演示视频）",
-        caption: "约 18 秒的无声演示：转账前，多问一句、多打一个电话。",
+        title: "AI换脸视频诈骗（讲解视频）",
+        caption: "约 30 秒的讲解视频：转账前，多问一句、多打一个电话。",
       },
       scene: "视频通话里，对方的脸和声音都像您认识的人，张口就借钱，或者让您帮忙转账。这可能是用 AI 换脸、模仿声音假冒的。",
       steps: [

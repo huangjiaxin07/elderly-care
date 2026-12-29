@@ -1664,3 +1664,7 @@
   .input-paths.input-paths-icons { grid-template-columns: repeat(3, 1fr); gap: .5rem; }
   .input-path.input-path-icon-only { min-height: 56px; }
 }
+
+/* 2026-12-29 首页：下面两个入口也做成和输入方式一样的横块（两列） */
+.input-paths.input-paths-secondary { grid-template-columns: repeat(2, 1fr); gap: .8rem; margin-top: .9rem; }
+@media (max-width: 760px) { .input-paths.input-paths-secondary { grid-template-columns: 1fr; } }
