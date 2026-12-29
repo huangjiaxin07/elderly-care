@@ -233,7 +233,7 @@
   function buildRelayReply(result) {
     const calm = result.level === "low" || result.level === "none";
     const lines = [
-      calm ? "【帮爸妈看】我帮您看过了，这条暂时没发现明显问题，可以先放心。" : "【帮爸妈看】我帮您看过了，这条高度可疑，先别转账、别点链接、别回电话。",
+      calm ? "【银龄无诈】我帮您看过了，这条暂时没发现明显问题，可以先放心。" : "【银龄无诈】我帮您看过了，这条高度可疑，先别转账、别点链接、别回电话。",
     ];
     if (result.summary) lines.push(`结论：${result.summary}`);
     const advice = (result.actions || []).slice(0, 3);

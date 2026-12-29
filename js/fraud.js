@@ -200,7 +200,7 @@
           const heading = $("#resultHeading");
           if (heading) heading.focus({ preventScroll: true });
           section.scrollIntoView({
-            behavior: NY.getSettings().reduceMotion ? "auto" : "smooth",
+            behavior: "smooth",
             block: "start",
           });
         }, 60);
@@ -461,7 +461,7 @@
       : "【银龄无诈】我收到一条可疑消息，想请家人帮我看看。", ""];
     lines.push(`结论：${result.label || "需要留意"}（风险 ${Number(result.score) || 0} 分 / 100）`);
     if (result.summary) lines.push(`判断：${result.summary}`);
-    lines.push("麻烦您用「帮爸妈看」上传这条截图或文字，再打电话或发语音把结论讲给我听。");
+    lines.push("麻烦您照这条消息再帮我核实一下，然后打电话或发语音把结论讲给我听。");
     const reasons = (result.findings || []).map((finding) => finding.title).filter(Boolean).slice(0, 4);
     if (reasons.length) {
       lines.push(calm ? "判断依据：" : "可疑点：");
@@ -541,7 +541,7 @@
         const heading = $("#resultHeading");
         if (heading) heading.focus({ preventScroll: true });
         section.scrollIntoView({
-          behavior: NY.getSettings().reduceMotion ? "auto" : "smooth",
+          behavior: "smooth",
           block: "start",
         });
       }, 60);
@@ -576,7 +576,7 @@
     if (button) {
       window.setTimeout(() => {
         button.scrollIntoView({
-          behavior: NY.getSettings().reduceMotion ? "auto" : "smooth",
+          behavior: "smooth",
           block: "center",
         });
       }, 120);
@@ -772,7 +772,7 @@
         if (input) {
           input.focus();
           input.scrollIntoView({
-            behavior: NY.getSettings().reduceMotion ? "auto" : "smooth",
+            behavior: "smooth",
             block: "center",
           });
         }
@@ -870,7 +870,7 @@
         window.setTimeout(() => {
           const heading = $("#resultHeading");
           if (heading) heading.focus({ preventScroll: true });
-          section.scrollIntoView({ behavior: NY.getSettings().reduceMotion ? "auto" : "smooth", block: "start" });
+          section.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 60);
       }
       speakResultSummary(result);
@@ -997,7 +997,7 @@
     if (modeTarget) {
       modeTarget.classList.add("is-hinted");
       window.setTimeout(() => {
-        modeTarget.scrollIntoView({ behavior: NY.getSettings().reduceMotion ? "auto" : "smooth", block: "center" });
+        modeTarget.scrollIntoView({ behavior: "smooth", block: "center" });
         if (mode === "text") modeTarget.focus({ preventScroll: true });
       }, 200);
     }

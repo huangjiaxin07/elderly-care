@@ -33,7 +33,7 @@ def _client_ip():
 def transcribe():
     """识别一段音频；带 session_id 时返回该会话的累计文本。"""
     if not config.Config.AI_ENABLED:
-        raise ApiError(1017, "语音识别服务未配置")
+        raise ApiError(1017, "服务错误")
 
     data = json_body()
     audio = data.get("audio")
@@ -42,11 +42,11 @@ def transcribe():
     is_final = bool(data.get("final"))
 
     if session_id is not None and (not isinstance(session_id, str) or len(session_id) > 40):
-        raise ApiError(1001, "session_id 格式不正确")
+        raise ApiError(1001, "服务错误")
 
     ok, retry = ratelimit.hit("asr:" + _client_ip(), config.Config.ASR_PER_IP_PER_MIN)
     if not ok:
-        raise ApiError(1016, "识别太频繁，请 {} 秒后再试".format(retry))
+        raise ApiError(1016, "请{}秒后再试".format(retry))
 
     # 收尾：不再识别，直接把整段文本交回去
     if is_final:
@@ -65,7 +65,7 @@ def transcribe():
     except ai.AudioFormatError as error:
         raise ApiError(1001, str(error))
     except ai.AiError as error:
-        raise ApiError(1099, "语音识别失败，请再说一次", detail=str(error)[:200])
+        raise ApiError(1099, "语音识别失败", detail=str(error)[:200])
 
     chunk_text = result.get("text") or ""
     total = asr_session.append_text(

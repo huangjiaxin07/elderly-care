@@ -17,10 +17,10 @@
   <meta itemprop="image" content="https://wb.overpass.top/assets/share-card.png" />
   <title>银龄无诈 · 数字生活，有人帮</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/css/base.css?v=20261228c" />
-  <link rel="stylesheet" href="/css/pages.css?v=20261228c" />
-  <script src="/js/app.js?v=20261228c" defer></script>
-  <script src="/js/home.js?v=20261228c" defer></script>
+  <link rel="stylesheet" href="/css/base.css?v=20261229k" />
+  <link rel="stylesheet" href="/css/pages.css?v=20261229k" />
+  <script src="/js/app.js?v=20261229k" defer></script>
+  <script src="/js/home.js?v=20261229k" defer></script>
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -56,8 +56,7 @@
 
       <nav class="site-nav" id="siteNav" aria-label="主导航">
         <a class="nav-link" href="/safety">手机安全课</a>
-        <a class="nav-link" href="/fraud">帮我看看消息</a>
-        <a class="nav-link" href="/family">帮爸妈看</a>
+        <a class="nav-link" href="/fraud">辨别信息</a>
         <a class="nav-link" href="/services#emergency">求助</a>
         <a class="nav-link" href="/profile">我的</a>
       </nav>
@@ -93,22 +92,19 @@
             <span class="btn-arrow" data-icon="arrow-right"></span>
           </a>
 
-          <div class="input-paths" role="group" aria-label="三种把消息交给我们的办法">
-            <a class="input-path" href="/fraud?mode=voice">
+          <div class="input-paths input-paths-icons" role="group" aria-label="三种把消息交给我们的办法">
+            <a class="input-path input-path-icon-only" href="/fraud?mode=voice" aria-label="念给我听">
               <span class="input-path-icon"><span data-icon="mic"></span></span>
-              <span class="input-path-text"><strong>念给我听</strong><small>按住直接说，不用打字</small></span>
             </a>
-            <a class="input-path" href="/fraud?mode=image">
+            <a class="input-path input-path-icon-only" href="/fraud?mode=image" aria-label="拍下来 / 传截图">
               <span class="input-path-icon"><span data-icon="camera"></span></span>
-              <span class="input-path-text"><strong>拍下来 / 传截图</strong><small>拍张照片就行</small></span>
             </a>
-            <a class="input-path" href="/fraud?mode=text">
+            <a class="input-path input-path-icon-only" href="/fraud?mode=text" aria-label="粘贴文字">
               <span class="input-path-icon"><span data-icon="message"></span></span>
-              <span class="input-path-text"><strong>粘贴文字</strong><small>长按复制，贴过来</small></span>
             </a>
           </div>
 
-          <p class="hero-learn-link"><a href="/learn">先学一个小技巧<span data-icon="arrow-right"></span></a><span class="hero-learn-sep">·</span><a href="/family">在外子女？帮爸妈看<span data-icon="arrow-right"></span></a></p>
+          <p class="hero-learn-link"><a href="/safety">手机安全小课堂<span data-icon="arrow-right"></span></a><span class="hero-learn-sep">·</span><a href="/services#emergency">我要求助<span data-icon="arrow-right"></span></a></p>
           <p class="hero-privacy-note"><span data-icon="lock"></span>记录只保存在这台设备上，最多 6 条，可随时清空。</p>
         </div>
 
@@ -188,14 +184,6 @@
             <span class="quick-tag">最常用</span>
           </a>
 
-          <a class="quick-card" href="/family">
-            <span class="quick-icon tone-green"><span data-icon="users"></span></span>
-            <span class="quick-body">
-              <strong>帮爸妈看</strong>
-              <small>子女上传爸妈发来的截图，再电话转述</small>
-            </span>
-            <span class="quick-arrow" data-icon="arrow-right"></span>
-          </a>
 
           <a class="quick-card" href="/learn?lesson=video">
             <span class="quick-icon tone-green"><span data-icon="video"></span></span>
@@ -246,7 +234,7 @@
             <span class="quick-icon tone-clay"><span data-icon="shield-check"></span></span>
             <span class="quick-body">
               <strong>手机安全小课堂</strong>
-              <small>广告、下载、免密支付，六课讲清楚</small>
+              <small>六种常见诈骗，一课一课讲清楚</small>
             </span>
             <span class="quick-arrow" data-icon="arrow-right"></span>
           </a>
@@ -396,7 +384,7 @@
 
         <div class="learn-note safety-promo">
           <span class="learn-note-icon" data-icon="shield-check"></span>
-          <p><strong>新增「手机安全小课堂」：</strong>摇一摇广告、真假关闭键、正规下载、微信速查、手机卡顿、微信 / 支付宝免密支付，六节课照着长辈最常遇到的手机难题来写。</p>
+          <p><strong>新增「手机安全小课堂」：</strong>冒充公检法、冒充客服退款、养老理财、熟人借钱、冒充医保、AI换脸，六节课照着长辈最常遇到的骗局来写。</p>
           <a class="btn btn-primary btn-sm" href="/safety">去学一学<span data-icon="arrow-right"></span></a>
         </div>
       </div>
@@ -420,7 +408,7 @@
             <div class="trust-item">
               <span class="trust-icon" data-icon="type"></span>
               <h3>大字不费眼</h3>
-              <p>字号、对比度都能按习惯调整，设置会自动记住。</p>
+              <p>字号能按习惯调整，设置会自动记住。</p>
             </div>
             <div class="trust-item">
               <span class="trust-icon" data-icon="volume"></span>
@@ -461,7 +449,6 @@
         <h3 class="footer-heading">常用入口</h3>
         <ul class="footer-links">
           <li><a href="/fraud">反诈识别</a></li>
-          <li><a href="/family">帮爸妈看</a></li>
           <li><a href="/services">便民服务</a></li>
           <li><a href="/learn">手机课堂</a></li>
           <li><a href="/safety">手机安全小课堂</a></li>

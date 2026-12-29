@@ -23,8 +23,8 @@ from responses import ApiError, json_body
 
 bp = Blueprint("analyze", __name__, url_prefix="/api")
 
-# 图片 base64 上限：2MB 原图约 2.7MB base64，留一点余量
-MAX_IMAGE_CHARS = int(2.7 * 1024 * 1024)
+# 图片 base64 上限：20MB 原图约 27MB base64，留一点余量
+MAX_IMAGE_CHARS = int(27 * 1024 * 1024)
 
 
 def _sse(event):
@@ -55,10 +55,9 @@ def _validate_text(text):
         raise ApiError(1001, "text 需要是字符串")
     text = text.strip()
     if len(text) < 6:
-        raise ApiError(1001, "请至少输入 6 个字，这样判断会更准确")
+        raise ApiError(1001, "请至少输入6个字")
     if len(text) > config.Config.ANALYZE_MAX_TEXT:
-        raise ApiError(1001, "内容过长，请控制在 {} 字以内".format(
-            config.Config.ANALYZE_MAX_TEXT))
+        raise ApiError(1001, "内容超出长度限制")
     return text
 
 
@@ -95,9 +94,9 @@ def analyze():
     image = data.get("image")
 
     if text is not None and image is not None:
-        raise ApiError(1001, "text 与 image 只能提供一个")
+        raise ApiError(1001, "文本与图片只能提供一个")
     if text is None and image is None:
-        raise ApiError(1001, "请提供 text 或 image")
+        raise ApiError(1001, "内容为空，请重试")
 
     if text is not None:
         text = _validate_text(text)
@@ -156,7 +155,7 @@ def analyze_voice():
         text = (result.get("text") or "").strip()
         if len(text) < 6:
             yield {"type": "fallback", "reason": "asr_empty",
-                   "detail": "没有听清，请靠近手机再说一遍",
+                   "detail": "未识别到文字",
                    "elapsed_ms": timer.ms()}
             yield {"type": "done", "elapsed_ms": timer.ms()}
             return

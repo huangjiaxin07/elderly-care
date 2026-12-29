@@ -39,10 +39,6 @@
       radio.checked = radio.value === settings.font;
     });
 
-    const contrast = $("#profileContrast");
-    if (contrast) contrast.checked = Boolean(settings.contrast);
-    const motion = $("#profileMotion");
-    if (motion) motion.checked = Boolean(settings.reduceMotion);
     const autoRead = $("#profileAutoRead");
     if (autoRead) autoRead.checked = Boolean(settings.autoRead);
 
@@ -69,32 +65,12 @@
       });
     });
 
-    const contrast = $("#profileContrast");
-    if (contrast) {
-      contrast.addEventListener("change", () => {
-        NY.saveSettings(
-          { contrast: contrast.checked },
-          { toast: contrast.checked ? "已开启高对比度" : "已恢复普通对比度" }
-        );
-      });
-    }
-
-    const motion = $("#profileMotion");
-    if (motion) {
-      motion.addEventListener("change", () => {
-        NY.saveSettings(
-          { reduceMotion: motion.checked },
-          { toast: motion.checked ? "已减少动画效果" : "已恢复页面动效" }
-        );
-      });
-    }
-
     const autoRead = $("#profileAutoRead");
     if (autoRead) {
       autoRead.addEventListener("change", () => {
         NY.saveSettings(
           { autoRead: autoRead.checked },
-          { toast: autoRead.checked ? "识别完会自动读一句结论" : "已关闭自动播报" }
+          { toast: autoRead.checked ? "识别完成自动播报" : "已关闭自动播报" }
         );
       });
     }
@@ -143,7 +119,7 @@
     if (call) {
       call.setAttribute(
         "aria-label",
-        primary ? `拨打 ${primary.name} 的电话` : "设置亲情联系人电话"
+        primary ? `打给${primary.name}` : "设置亲情联系人电话"
       );
       call.innerHTML = primary
         ? '<span class="btn-icon" data-icon="phone"></span>拨打默认家人'
@@ -167,7 +143,7 @@
                 <strong>${escapeText(item.name)}${item.primary ? "<small>默认</small>" : ""}</strong>
                 <span>${escapeText(item.relation)} · ${escapeText(item.phone)}</span>
               </div>
-              <a class="contact-bound-call" href="tel:${escapeText(item.phone)}" aria-label="拨打 ${escapeText(item.name)} 的电话">
+              <a class="contact-bound-call" href="tel:${escapeText(item.phone)}" aria-label="打给${escapeText(item.name)}">
                 <span data-icon="phone"></span>
               </a>
             </div>`)
@@ -209,7 +185,7 @@
 
     if (text) {
       if (completedCount === 0) text.textContent = "还没有开始学习";
-      else if (completedCount >= TOTAL_LESSONS) text.textContent = "六节课都学会了，真棒";
+      else if (completedCount >= TOTAL_LESSONS) text.textContent = "课程已全部学完";
       else text.textContent = `已学会 ${completedCount} 课，继续保持`;
     }
 
@@ -320,7 +296,7 @@
       } catch (error) {
         /* 忽略存储异常 */
       }
-      NY.showToast("全部本机数据已清除，正在恢复初始设置…");
+      NY.showToast("数据已清除");
       window.setTimeout(() => window.location.reload(), 700);
     });
   }

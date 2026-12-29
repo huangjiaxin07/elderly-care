@@ -355,3 +355,10 @@
     font-size: 1.35rem;
   }
 }
+
+/* 2026-12-29 第 1 课插入的演示视频 */
+.safety-video { margin: 1.25rem 0 0; padding: 1rem 1rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+.safety-video .safety-block-title { margin-top: 0; }
+.safety-video video { display: block; width: 100%; height: auto; border-radius: 14px; background: #0d2a22; margin-top: .75rem; }
+.safety-video-note { margin: .7rem .2rem 0; font-size: .95rem; line-height: 1.6; color: var(--ink-soft); }
+@media (max-width: 640px) { .safety-video { padding: .75rem; } }

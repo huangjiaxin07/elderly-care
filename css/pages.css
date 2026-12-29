@@ -1655,3 +1655,12 @@
 @media (max-width: 760px) {
   .learn-note.safety-promo .btn { width: 100%; margin-left: 0; }
 }
+
+/* 2026-12-29 首页：三种输入方式改成三个纯图标、一行平铺（手机也一行） */
+.input-paths.input-paths-icons { grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.input-path.input-path-icon-only { justify-content: center; min-height: 64px; padding: .4rem; gap: 0; }
+.input-path.input-path-icon-only .input-path-icon { width: auto; height: auto; font-size: 1.9rem; }
+@media (max-width: 760px) {
+  .input-paths.input-paths-icons { grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .input-path.input-path-icon-only { min-height: 56px; }
+}

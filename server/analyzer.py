@@ -137,7 +137,7 @@ def normalize(data, text=None):
             if reason_text:
                 reasons.append(reason_text)
     if not reasons:
-        reasons = ["模型没有给出具体依据，请自行核实。"]
+        reasons = ["降级处理"]
 
     actions = []
     raw_actions = data.get("actions")
@@ -167,7 +167,7 @@ def normalize(data, text=None):
         "level": level,
         "score": score,
         "reasons": reasons[:4],
-        "advice": clean(data.get("advice"), 120) or "拿不准时先问家人，或拨打 96110 核实。",
+        "advice": clean(data.get("advice"), 120) or "请您询问家人或拨打96110核实。",
         "actions": actions[:4],
         "highlights": highlights,
     }

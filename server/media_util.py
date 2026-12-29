@@ -35,8 +35,7 @@ def decode_audio(raw, max_bytes):
     """音频：额外限制解码后的大小，并给出可读的报错。"""
     data = decode_base64(raw, "audio")
     if len(data) > max_bytes:
-        raise ApiError(1001, "这段音频太大了，请控制在 {} MB 以内".format(
-            max_bytes // (1024 * 1024)))
+        raise ApiError(1001, "音频太大了，尝试缩短一点时间吧")
     return data
 
 
@@ -56,7 +55,7 @@ def decode_image(raw, max_chars):
     else:
         body = raw
     if len(body) > max_chars:
-        raise ApiError(1001, "图片过大，请压缩到 2MB 以内")
+        raise ApiError(1001, "图片过大，请压缩到 20MB 以内")
     try:
         data = base64.b64decode("".join(body.split()), validate=True)
     except (binascii.Error, ValueError):

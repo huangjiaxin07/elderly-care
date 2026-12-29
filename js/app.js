@@ -1,6 +1,6 @@
 /* =========================================================
    银龄无诈 · 共享交互
-   大字模式、高对比度、语音朗读、弹窗、提示与本地存储
+   大字模式、语音朗读、弹窗、提示与本地存储
    ========================================================= */
 
 (function () {
@@ -14,8 +14,6 @@
 
   const DEFAULT_SETTINGS = {
     font: "large",
-    contrast: false,
-    reduceMotion: false,
     // 默认开启：老人不需要先去设置里找开关，识别完自动读一句结论。
     // 页面右下角有固定位置的「播报 / 不播报」按钮，随时可以关掉。
     autoRead: true,
@@ -98,7 +96,6 @@
     "send": '<path d="m21 3-7.2 18-4.1-7.7L2 9.2 21 3Z"/><path d="m21 3-11.3 10.3"/>',
     "map-pin": '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
     "type": '<path d="M4 6V4h16v2M12 4v16M8.5 20h7"/>',
-    "contrast": '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>',
   };
 
   function hydrateIcons(root = document) {
@@ -225,8 +222,6 @@
   function applySettings() {
     const root = document.documentElement;
     root.dataset.font = settings.font;
-    root.dataset.contrast = settings.contrast ? "high" : "normal";
-    root.dataset.motion = settings.reduceMotion ? "off" : "on";
     updateFontControls();
     updatePersonalization();
   }
@@ -263,12 +258,6 @@
       `input[name="siteFontSize"][value="${settings.font}"]`
     );
     if (radio) radio.checked = true;
-
-    const contrast = document.getElementById("settingContrast");
-    if (contrast) contrast.checked = Boolean(settings.contrast);
-
-    const motion = document.getElementById("settingMotion");
-    if (motion) motion.checked = Boolean(settings.reduceMotion);
 
     const autoRead = document.getElementById("settingAutoRead");
     if (autoRead) autoRead.checked = Boolean(settings.autoRead);
@@ -394,26 +383,6 @@
             </fieldset>
 
             <div class="settings-list">
-              <label class="switch-row" for="settingContrast">
-                <span class="switch-copy">
-                  <strong>高对比度</strong>
-                  <small>文字更黑、边界更清楚，适合光线较亮时阅读。</small>
-                </span>
-                <span class="switch">
-                  <input type="checkbox" id="settingContrast" />
-                  <span class="switch-track" aria-hidden="true"></span>
-                </span>
-              </label>
-              <label class="switch-row" for="settingMotion">
-                <span class="switch-copy">
-                  <strong>减少动画</strong>
-                  <small>关闭弹窗和页面的多余动效，阅读更安稳。</small>
-                </span>
-                <span class="switch">
-                  <input type="checkbox" id="settingMotion" />
-                  <span class="switch-track" aria-hidden="true"></span>
-                </span>
-              </label>
               <label class="switch-row" for="settingAutoRead">
                 <span class="switch-copy">
                   <strong>识别后自动读一句结论</strong>
@@ -458,18 +427,6 @@
       });
     });
 
-    document.getElementById("settingContrast").addEventListener("change", (event) => {
-      saveSettings({ contrast: event.target.checked }, {
-        toast: event.target.checked ? "已开启高对比度" : "已恢复普通对比度",
-      });
-    });
-
-    document.getElementById("settingMotion").addEventListener("change", (event) => {
-      saveSettings({ reduceMotion: event.target.checked }, {
-        toast: event.target.checked ? "已减少动画效果" : "已恢复页面动效",
-      });
-    });
-
     document.getElementById("settingAutoRead").addEventListener("change", (event) => {
       saveSettings({ autoRead: event.target.checked }, {
         toast: event.target.checked ? "识别完会自动读一句结论" : "已关闭自动播报",
@@ -480,8 +437,6 @@
       saveSettings(
         {
           font: DEFAULT_SETTINGS.font,
-          contrast: DEFAULT_SETTINGS.contrast,
-          reduceMotion: DEFAULT_SETTINGS.reduceMotion,
           autoRead: DEFAULT_SETTINGS.autoRead,
         },
         { toast: "显示设置已恢复默认" }
@@ -694,7 +649,7 @@
     form.contactPhone.value = target.phone;
     document.getElementById("contactError").hidden = true;
     form.contactName.focus();
-    form.scrollIntoView({ behavior: settings.reduceMotion ? "auto" : "smooth", block: "nearest" });
+    form.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function resetContactForm() {
@@ -1146,7 +1101,7 @@
           </div>
           <ol class="family-help-steps">
             <li><span>1</span>把可疑消息截图或文字发给孩子</li>
-            <li><span>2</span>孩子用「帮爸妈看」上传，再核实一次</li>
+            <li><span>2</span>请孩子用银龄无诈再帮您核实一次</li>
             <li><span>3</span>请孩子打电话或发语音把结论讲给您听</li>
           </ol>
           <div class="family-contact-list" id="familyContactList"></div>
@@ -1163,7 +1118,7 @@
             </button>
             <button class="btn btn-ghost" type="button" data-close-dialog>先不发</button>
           </div>
-          <p class="modal-footnote"><span data-icon="lock"></span>短信由您手机里的短信应用发出；整理文案时可能会调用分享服务，内容 7 天后自动清理。子女可打开 <a href="/family">「帮爸妈看」</a> 上传截图。</p>
+          <p class="modal-footnote"><span data-icon="lock"></span>短信由您手机里的短信应用发出；整理文案时可能会调用分享服务，内容 7 天后自动清理。</p>
         </div>
       </dialog>`;
     document.body.appendChild(wrapper.firstElementChild);
@@ -1212,7 +1167,7 @@
         .join("")
       : `<div class="family-contact-empty">
            <span data-icon="users"></span>
-           <p>还没有绑定家人。也可以直接点下面「只复制文字」，把结果发微信给孩子，请他用 <a href="/family">「帮爸妈看」</a> 上传截图。</p>
+           <p>还没有绑定家人。也可以直接点下面「只复制文字」，把结果发微信给孩子，请他帮您再看看。</p>
          </div>`;
     hydrateIcons(list);
   }
@@ -1381,8 +1336,6 @@
   }
 
   function injectEmergencyFab() {
-    // 子女「帮爸妈看」页不放悬浮求助，页面内已有 96110 联系入口
-    if (document.body.dataset.page === "family") return;
     if (document.querySelector(".emergency-fab")) return;
     const link = document.createElement("a");
     link.className = "emergency-fab";
@@ -1418,8 +1371,7 @@
     if (document.querySelector(".tabbar")) return;
     const path = location.pathname.replace(/\/$/, "") || "/";
     const items = [
-      { href: "/fraud", label: "帮我看看消息", icon: "search-shield", match: "/fraud" },
-      { href: "/family", label: "帮爸妈看", icon: "users", match: "/family" },
+      { href: "/fraud", label: "辨别信息", icon: "search-shield", match: "/fraud" },
       { href: "/services#emergency", label: "求助", icon: "siren", match: "/services" },
       { href: "/profile", label: "我的", icon: "user", match: "/profile" },
     ];

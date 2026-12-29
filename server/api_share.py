@@ -63,7 +63,7 @@ def _build_text(payload):
     lines.append("结论：{}（风险 {} 分 / 100）".format(label, payload["score"]))
     if payload["hint"]:
         lines.append("判断：{}".format(payload["hint"]))
-    lines.append("麻烦您用「帮爸妈看」上传这条截图或文字，再打电话或发语音把结论讲给我听。")
+    lines.append("麻烦您照这条消息再帮我核实一下，然后打电话或发语音把结论讲给我听。")
     if payload["reasons"]:
         lines.append("判断依据：" if calm else "可疑点：")
         for index, reason in enumerate(payload["reasons"][:4], start=1):
@@ -160,11 +160,11 @@ def get_share(code):
         (code,),
     )
     if not row:
-        raise ApiError(1011, "这个分享不存在，或者已经被清理了")
+        raise ApiError(1011, "分享内容不存在")
 
     if row["EXPIRE_AT"] < int(time.time()):
         db.execute("DELETE FROM SHARE WHERE CODE = ?", (code,))
-        raise ApiError(1012, "这个分享已经过期了，请让对方重新生成")
+        raise ApiError(1012, "分享过期")
 
     return respond(
         0,

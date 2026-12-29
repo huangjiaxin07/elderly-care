@@ -63,7 +63,7 @@ def synthesize():
         raise ApiError(1001, "text 需要是字符串")
     text = text.strip()
     if not text:
-        raise ApiError(1001, "请提供需要朗读的文字")
+        raise ApiError(1001, "请输入文本")
     if len(text) > config.Config.TTS_MAX_TEXT:
         raise ApiError(1001, "文字过长，请控制在 {} 字以内".format(
             config.Config.TTS_MAX_TEXT))
@@ -95,9 +95,9 @@ def synthesize():
         try:
             audio = ai.tts(text, voice=voice, speed=speed)
         except ai.AiError as error:
-            raise ApiError(1099, "语音合成失败，请稍后再试：{}".format(str(error)[:80]))
+            raise ApiError(1099, "语音合成失败")
         if not audio:
-            raise ApiError(1099, "语音合成没有返回音频")
+            raise ApiError(1099, "语音合成失败")
         _cache_put(key, audio)
 
     response = Response(audio, mimetype="audio/mpeg")
