@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>银龄无诈 · 建议原型</title>
+<style>
+  :root { --bg:#f4efe2; --card:#fffdf6; --ink:#23352d; --muted:#5c6b61; --green:#1e6a55; --green-d:#144b3c; --red:#b4402f; --line:#ddd3bf; --gold:#e8b64d; }
+  * { box-sizing: border-box; }
+  html { font-size: 20px; }
+  body { margin: 0; background: #e8e1d1; color: var(--ink); font-family: "Microsoft YaHei", "PingFang SC", sans-serif; line-height: 1.55; }
+  .screen { display: none; background: var(--bg); min-height: 100vh; max-width: 620px; margin: 0 auto; padding: 16px 18px 48px; }
+  .screen.active { display: block; }
+  a { color: inherit; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 2px 14px; font-size: .82rem; }
+  .brand { font-weight: 800; font-size: 1.05rem; color: var(--green); text-decoration: none; letter-spacing: 1px; }
+  .topbar .right { display: flex; align-items: center; gap: 14px; }
+  .toplink { text-decoration: none; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .toplink.red { color: var(--red); font-weight: 700; border-color: transparent; }
+  .greet { font-size: 1.32rem; font-weight: 800; margin: 18px 0 14px; }
+  .big-action { display: block; text-decoration: none; background: var(--green); color: #fffaf0; border-radius: 16px; padding: 20px 20px 18px; margin: 12px 0 14px; position: relative; }
+  .big-action .lab { font-size: 1.45rem; font-weight: 800; display: block; }
+  .big-action .sub { display: block; font-size: .82rem; opacity: .9; margin-top: 4px; }
+  .big-action .hint { display: block; font-size: .82rem; margin-top: 14px; opacity: .95; }
+  .big-action .arrow { position: absolute; right: 20px; bottom: 16px; font-size: 1.1rem; }
+  .urgent { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #f6e4d9; border: 1px solid #e8c8b4; border-radius: 14px; padding: 14px 16px; font-size: .86rem; margin: 12px 0; }
+  .urgent strong { color: var(--red); }
+  .urgent a { color: var(--red); font-weight: 800; text-decoration: none; white-space: nowrap; }
+  .learn-tip { display: block; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .learn-tip small { display: block; color: var(--muted); font-size: .72rem; }
+  .learn-tip strong { display: block; font-size: 1rem; margin: 4px 0 2px; }
+  .learn-tip span { color: var(--muted); font-size: .74rem; }
+  .footnote { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 26px; line-height: 1.8; }
+  h1 { font-size: 1.6rem; line-height: 1.35; margin: 14px 0 8px; font-weight: 900; }
+  h1.small { font-size: 1.38rem; }
+  .lead { color: var(--muted); font-size: .92rem; margin: 0 0 14px; }
+  .backrow { display:flex; justify-content: space-between; margin-bottom: 8px; }
+  .backrow a { text-decoration: none; font-size: .82rem; color: var(--muted); }
+  .backrow a.red { color: var(--red); font-weight: 700; }
+  .bigrow { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 12px 0; text-decoration: none; }
+  .bigrow .ico { width: 48px; height: 48px; border-radius: 12px; background: #e9f0e7; display: grid; place-items: center; font-size: 1.35rem; flex: none; }
+  .bigrow strong { display: block; font-size: 1.05rem; }
+  .bigrow span { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+  .bigrow .arr { margin-left: auto; color: var(--muted); font-size: 1.1rem; }
+  .smallnote { background: #efe8d8; border-radius: 12px; padding: 12px 14px; color: var(--muted); font-size: .8rem; margin-top: 16px; }
+  .badge { display: inline-block; border-radius: 999px; padding: 5px 14px; font-size: .8rem; font-weight: 800; margin-top: 8px; }
+  .badge.red { background: var(--red); color: #fff7ef; }
+  .badge.gold { background: #c68b22; color: #fff8e6; }
+  .badge.green { background: #2c7d62; color: #f4fff8; }
+  .btn { display: block; width: 100%; text-align: center; text-decoration: none; border-radius: 12px; padding: 15px 12px; font-size: 1.05rem; font-weight: 800; margin: 12px 0 0; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-family: inherit; }
+  .btn.red { background: var(--red); color: #fff8ef; border-color: var(--red); }
+  .btn.green { background: var(--green); color: #fffaf0; border-color: var(--green); }
+  .btn.slim { padding: 12px; font-size: .95rem; }
+  .why { margin-top: 16px; font-size: .84rem; }
+  .why summary { cursor: pointer; color: var(--green); font-weight: 700; }
+  .why p { color: var(--muted); font-size: .82rem; }
+  .endnote { margin-top: 18px; color: var(--muted); font-size: .82rem; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 14px 0; }
+  .panel.green { border-color: #9fc5b4; background: #f0f8f3; }
+  .panel.green strong { color: var(--green); display: block; margin-bottom: 4px; }
+  .panel p { margin: 0; font-size: .86rem; color: var(--muted); }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .twocol .btn { margin: 0; }
+  .steps { counter-reset: st; list-style: none; padding: 0; margin: 10px 0 0; }
+  .steps li { counter-increment: st; position: relative; padding-left: 40px; margin: 12px 0; font-size: .86rem; }
+  .steps li::before { content: counter(st); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: #e5d9c0; display: grid; place-items: center; font-weight: 800; font-size: .8rem; }
+  .steps li strong { display: block; }
+  .steps li span { color: var(--muted); font-size: .8rem; }
+  .lesson-item { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0; }
+  .lesson-item .num { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: .82rem; }
+  .lesson-item strong { display: block; font-size: .98rem; }
+  .lesson-item span { display: block; color: var(--muted); font-size: .8rem; }
+  .chip { display:inline-block; background:#eee5d2; border-radius:999px; padding:2px 10px; color:var(--muted); font-size:.74rem; }
+  .segs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+  .segs button { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 0; font-size: .9rem; font-weight: 700; font-family: inherit; cursor: pointer; color: var(--ink); }
+  .segs button.on { background: var(--green); color: #fff; border-color: var(--green); }
+  .switchrow { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: .86rem; }
+  .switchrow input { width: 22px; height: 22px; }
+  .field-label { font-size: .8rem; color: var(--muted); margin-top: 14px; }
+  .preview-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 8px; }
+  .preview-card small { display: block; color: var(--muted); font-size: .72rem; }
+  .preview-card p { margin: 4px 0 0; }
+  .proto-tag { position: fixed; right: 10px; bottom: 10px; background: #22362d; color: #f0eadb; font-size: 12px; padding: 4px 8px; border-radius: 6px; opacity: .7; }
+  @media (min-width: 640px) { .screen { box-shadow: 0 10px 40px rgba(0,0,0,.12); } }
+
+  /* 底部栏目（保留原站三项：辨别信息 / 求助 / 我的） */
+  .screen { padding-bottom: 104px; }
+  .tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 620px; z-index: 60;
+    display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border-top: 2px solid var(--line); }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px;
+    text-decoration: none; color: var(--ink); font-size: .78rem; font-weight: 800; }
+  .tabbar a svg { width: 26px; height: 26px; }
+  .tabbar a[aria-current="page"] { color: var(--green); }
+
+
+  .bigrow { width: 100%; font-family: inherit; color: var(--ink); cursor: pointer; text-align: left; font-size: inherit; }
+  .proto-text { width: 100%; min-height: 104px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; font: inherit; font-size: 1rem; background: var(--card); margin-top: 12px; color: var(--ink); }
+  .proto-status { min-height: 1.4em; margin: 8px 2px 2px; color: var(--muted); font-size: .85rem; }
+  /* 自动朗读：滑块开关 */
+  .switch { position: relative; display: inline-block; flex: none; width: 60px; height: 34px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch .slider { position: absolute; inset: 0; cursor: pointer; background: #b9b3a4; border-radius: 999px; transition: .2s; }
+  .switch .slider::before { content: ""; position: absolute; width: 28px; height: 28px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .switch input:checked + .slider { background: var(--green); }
+  .switch input:checked + .slider::before { transform: translateX(26px); }
+  .switch input:focus-visible + .slider { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+
+  .quiz-q { font-size: 1.02rem; font-weight: 800; margin: 8px 0 4px; }
+  .quiz-opt { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 14px; font: inherit; font-size: .86rem; margin: 6px 0; cursor: pointer; color: var(--ink); }
+  .quiz-opt.correct { border-color: var(--green); background: #eaf5ee; }
+  .quiz-opt.wrong { border-color: var(--red); background: #fbece7; }
+  .quiz-fb { font-size: .82rem; color: var(--muted); margin: 8px 0 0; }
+  .quiz-note { font-size: .82rem; color: var(--muted); }
+  .quiz-best { font-size: .82rem; color: var(--muted); }
+
+  /* 今天学一招：除放大的第一个课程卡片外，标题都用纯黑 */
+  #learn h1, #learn .bigrow strong { color: #000000; }
+
+  .learn-tip .learn-tip-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
+  .learn-tip .learn-tip-go { color: var(--green); font-weight: 800; }
+  .learn-tip .learn-tip-time { text-align: right; }
+
+  /* 首页最底下「今天学一招」卡片底色 */
+  .learn-tip { background: #eef4ff; }
+
+  /* 很可能是诈骗：上方提示用红色 */
+  #result-high h1 { color: var(--red); }
+  /* 看依据的排版 */
+  .why p.why-score { margin: 4px 0; font-size: .9rem; font-weight: 700; color: var(--ink); }
+  .why p.why-h { margin: 12px 0 2px; font-weight: 800; color: var(--ink); }
+  .why ol, .why ul { margin: 0 0 6px 1.25em; padding: 0; }
+  .why li { font-size: .82rem; color: var(--muted); line-height: 1.65; margin: 3px 0; }
+
+  /* 很可能是诈骗页底部：黄边框居中提示 */
+  .endnote-high { margin-top: 18px; padding: 14px 16px; background: #fff4e5; border: 2px solid #e0a53a; border-radius: 12px; text-align: center; color: var(--ink); font-size: .86rem; line-height: 1.8; font-weight: 600; }
+
+  .btn.btn-greenline { color: var(--green); border-color: var(--green); border-width: 2px; background: var(--card); }
+</style>
+</head>
+<body>
+
+<!-- 01 首页 -->
+<section class="screen" id="home">
+  <div class="topbar">
+    <a class="brand" href="#home">银龄无诈</a>
+    <div class="right"><a class="toplink" href="#settings">字号 / 声音</a></div>
+  </div>
+  <p class="greet">您好，遇到拿不准的事了吗？</p>
+
+  <a class="big-action" href="#input">
+    <span class="lab">帮我看看消息</span>
+    <span class="sub">把短信、微信、截图发给我，我帮您看看</span>
+    <span class="hint">贴 / 说 / 拍，都行</span>
+    <span class="arrow">→</span>
+  </a>
+
+  <div class="urgent" style="display:block">
+    <span><strong>已经转钱的</strong>，先拨 96110</span>
+    <a href="#help" style="display:block;text-align:right;margin-top:6px">马上求助 →</a>
+  </div>
+
+  <a class="learn-tip" href="#learn">
+    <small>今天学一招</small>
+    <strong>陌生人让点链接，先别点</strong>
+    <span class="learn-tip-foot"><span class="learn-tip-go">学一学 →</span><span class="learn-tip-time">约 30 秒</span></span>
+  </a>
+
+  <p class="footnote">不用下载 · 不用注册<br />不会问您的密码和验证码</p>
+</section>
+
+<!-- 02 看消息 · 输入 -->
+<section class="screen" id="input">
+  <div class="backrow"><a href="#home">← 返回首页</a><a class="red" href="#help">求助</a></div>
+  <h1>把让您拿不准的消息<br />给我看</h1>
+  <p class="lead">先别转钱、别点链接、别给验证码。</p>
+
+  <label class="bigrow" for="protoImageInput">
+    <span class="ico">📷</span>
+    <span><strong>拍下来 / 传截图</strong><span>拍张照片，或从相册选一张</span></span>
+    <span class="arr">›</span>
+  </label>
+  <input type="file" id="protoImageInput" accept="image/*" hidden />
+
+  <button class="bigrow" id="protoVoiceBtn" type="button">
+    <span class="ico">🎤</span>
+    <span><strong>按住说话</strong><span id="protoVoiceHint">点一下开始说，说完再点一下</span></span>
+    <span class="arr">›</span>
+  </button>
+
+  <button class="bigrow" id="protoPasteBtn" type="button">
+    <span class="ico">📋</span>
+    <span><strong>把文字贴给我</strong><span>长按复制，再点这里粘贴</span></span>
+    <span class="arr">›</span>
+  </button>
+
+  <textarea id="protoText" class="proto-text" rows="3" placeholder="也可以直接把短信、微信的内容打在这里……"></textarea>
+  <p class="proto-status" id="protoStatus" role="status" aria-live="polite"></p>
+  <button class="btn green" id="protoAnalyzeBtn" type="button">帮我看看</button>
+
+  <p class="smallnote"><strong>拍之前，请先遮住：</strong>姓名、证件、银行卡、验证码、住址。<br />拿不准？也可以先问问家人或社区。</p>
+</section>
+
+<!-- 03 结果 · 很可能是诈骗 -->
+<section class="screen" id="result-high">
+  <div class="backrow"><a href="#home">← 返回首页</a><a class="red" href="#help">求助</a></div>
+  <span class="badge red">很可能是诈骗</span>
+  <h1>先别转账、别点链接、<br />别给验证码。</h1>
+  <p class="lead">对方自称公检法、让您保密，这是最常见的骗术。</p>
+
+  <a class="btn red" href="tel:96110">打 96110 问一问</a>
+  <button class="btn btn-greenline" type="button" onclick="protoShare()">告诉家人</button>
+
+  <details class="why"><summary>想了解更多？点这里看依据</summary>
+    <p>这类消息常冒用公安、检察院、法院的名义，说您涉嫌洗钱，要您把钱转到「安全账户」。真正的公安机关不会电话办案，也没有安全账户。</p>
+  </details>
+
+  <div class="endnote-high">记住：不管结果说什么，<br />只要让您转账、要验证码、<br />让点陌生链接，都先停一下。</div>
+</section>
+
+<!-- 04 结果 · 有点拿不准 -->
+<section class="screen" id="result-mid">
+  <div class="backrow"><a href="#home">← 返回首页</a><a class="red" href="#help">求助</a></div>
+  <span class="badge gold">这条有点拿不准</span>
+  <h1>先别转账、别点链接、<br />别给验证码。</h1>
+  <p class="lead">有点像是骗，但还不能确定。先问问家人或社区，再决定。</p>
+
+  <button class="btn green" type="button" onclick="protoShare()">把这条给家人看看</button>
+  <a class="btn" href="tel:96110">打 96110 问一问</a>
+
+  <details class="why"><summary>想了解更多？点这里看依据</summary>
+    <p>这条消息里有些说法不太对劲，但也可能是正常通知。拿不准时，先别按对方说的做。</p>
+  </details>
+
+  <p class="endnote">在弄清楚之前，先不要按对方说的做。</p>
+</section>
+
+<!-- 05 结果 · 暂未看出明显诈骗 -->
+<section class="screen" id="result-safe">
+  <div class="backrow"><a href="#home">← 返回首页</a><a class="red" href="#help">求助</a></div>
+  <span class="badge green">暂时没看出明显诈骗</span>
+  <h1>这条看起来正常。</h1>
+  <p class="lead">至少现在，没发现常见的骗术。</p>
+
+  <div class="panel green">
+    <strong>但仍要当心</strong>
+    <p>只要涉及转账、要密码、要验证码，就先停下来问家人或社区，或打 96110。</p>
+  </div>
+
+  <a class="btn" href="tel:96110">还有点不放心？打 96110 问问</a>
+
+  <details class="why"><summary>想了解更多？点这里看依据</summary>
+    <p>这条消息没有出现常见的诈骗话术，没有让人转账、点链接或给验证码。</p>
+  </details>
+
+  <p class="endnote">「正常」不等于可以随便转账。</p>
+</section>
+
+<!-- 06 求助 -->
+<section class="screen" id="help">
+  <div class="backrow"><a href="#home">← 返回首页</a></div>
+  <h1>先别慌，先做这几步。</h1>
+  <p class="lead">已经转钱或遇到可疑消息？按顺序来。</p>
+
+  <div class="twocol">
+    <a class="btn red slim" href="tel:110">已经转钱<br />立刻打 110</a>
+    <a class="btn green slim" href="tel:96110">只是拿不准<br />打 96110</a>
+  </div>
+
+  <h2 style="font-size:1.05rem;margin:20px 0 4px;">已经转钱？按顺序做</h2>
+  <ol class="steps">
+    <li><strong>先停下来</strong><span>不要再转钱，不要按对方说的操作。</span></li>
+    <li><strong>马上打 110 报警</strong><span>说清什么时候转的、转了多少、转给谁。</span></li>
+    <li><strong>保存证据</strong><span>聊天记录、转账凭证都留好，别急着删除。</span></li>
+  </ol>
+
+  <button class="btn green" type="button" onclick="protoShare()">把这件事告诉家人</button>
+  <p class="endnote">不要觉得丢人，也不要再转账。</p>
+</section>
+
+<!-- 07 学一招 · 选课 -->
+<section class="screen" id="learn">
+  <div class="backrow"><a href="#home">← 返回首页</a></div>
+  <h1 class="small">今天学一招</h1>
+  <p class="lead">一次学一个小动作，点开就能听。</p>
+
+  <a class="big-action" href="#learn" style="text-decoration:none;">
+    <span class="chip">先学这个 · 第 1 课</span>
+    <span class="lab" style="font-size:1.15rem;margin-top:8px;">转账、验证码、陌生链接，<br />先停一下</span>
+    <span class="hint">三句话 · 约 30 秒</span>
+  </a>
+
+  <a class="bigrow" href="#learn">
+    <span><strong>手机小知识 · 第 2 课</strong><span>手机总弹广告，关哪里？</span></span>
+    <span class="arr">›</span>
+  </a>
+  <a class="bigrow" href="#learn">
+    <span><strong>手机小知识 · 第 3 课</strong><span>免密支付、自动扣费，怎么关？</span></span>
+    <span class="arr">›</span>
+  </a>
+
+  <p class="endnote">先学这三件事，其他的可以慢慢学。看不懂的字可以点「听」。</p>
+</section>
+
+<!-- 08 学一招 · 单课 -->
+<section class="screen" id="lesson">
+  <div class="backrow"><a href="#learn">← 返回上一页</a><a class="red" href="#help">求助</a></div>
+  <span class="chip">第 1 课 · 约 30 秒</span>
+  <h1 class="small" style="margin-top:10px;">这三件事，谁让您做都先停。</h1>
+
+  <div class="lesson-item"><span class="num">1</span><span><strong>让您转账？先别转。</strong><span>不管说是谁，先停下来问问家人。</span></span></div>
+  <div class="lesson-item"><span class="num">2</span><span><strong>要验证码、密码？不给。</strong><span>验证码就是您的钱，谁要都不能给。</span></span></div>
+  <div class="lesson-item"><span class="num">3</span><span><strong>让您点陌生链接？先别点。</strong><span>不认识的人发来的链接，先别点开。</span></span></div>
+
+  <div class="panel green" style="margin-top:16px;">
+    <strong>记住一句话</strong>
+    <p>拿不准，先问问家人，或打 96110。</p>
+  </div>
+
+  <p class="endnote">如果已经按对方说的做了，马上打 110 报警。</p>
+</section>
+
+<!-- 08b 反诈小测验 -->
+<section class="screen" id="quiz">
+  <div class="backrow"><a href="#learn">← 返回上一页</a><a class="red" href="#help">求助</a></div>
+  <h1 class="small">反诈小测验</h1>
+  <p class="lead">遇到这些情况，您会怎么办？四道小题，选错了也没关系，会告诉您为什么。</p>
+  <p class="quiz-best" id="quizBest"></p>
+  <div id="quizBox"></div>
+</section>
+
+<!-- 09 字号 / 声音 -->
+<section class="screen" id="settings">
+  <div class="topbar">
+    <a class="brand" href="#home">银龄无诈</a>
+    <div class="right"><a class="toplink" href="#home">返回首页</a></div>
+  </div>
+  <p class="greet" style="font-size:1.1rem;">把字和声音调到最舒服</p>
+
+  <div class="preview-card"><small>预览</small><p>明天上午九点，社区有健康讲座。</p></div>
+
+  <p class="field-label">字号</p>
+  <div class="segs" id="fontSegs">
+    <button type="button" data-size="17">大</button>
+    <button type="button" data-size="20" class="on">更大</button>
+    <button type="button" data-size="23">最大</button>
+  </div>
+
+  <label class="switchrow" for="autoRead"><span>每一段帮我读出来</span><span class="switch"><input type="checkbox" id="autoRead" checked /><span class="slider" aria-hidden="true"></span></span></label>
+
+  <a class="btn green" href="#home" style="margin-top:18px;">完成</a>
+  <p class="endnote" style="text-align:center;"><a href="#home" onclick="try{localStorage.removeItem('proto-log')}catch(e){}" style="color:var(--muted);text-decoration:none">清空本机的记录</a></p>
+</section>
+
+<nav class="tabbar" aria-label="底部导航">
+  <a href="#input" data-tab="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg><span>辨别信息</span></a>
+  <a href="#help" data-tab="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 18v-5a6 6 0 0 1 12 0v5"/><path d="M4 21h16M12 2v2M4.5 5.5l1.4 1.4M19.5 5.5l-1.4 1.4"/><path d="M9 18h6"/></svg><span>求助</span></a>
+  <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><span>我的</span></a>
+</nav>
+
+<div class="proto-tag">镜像预览 · 按建议原型改版</div>
+
+<script>
+(function () {
+  var screens = Array.prototype.slice.call(document.querySelectorAll(".screen"));
+  function show() {
+    var id = (location.hash || "#home").slice(1);
+    if (!document.getElementById(id)) id = "home";
+    screens.forEach(function (s) { s.classList.toggle("active", s.id === id); });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+
+  var segs = document.querySelectorAll("#fontSegs button");
+  segs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      segs.forEach(function (x) { x.classList.remove("on"); });
+      b.classList.add("on");
+      document.documentElement.style.fontSize = b.dataset.size + "px";
+    });
+  });
+})();
+
+  // 底部栏高亮：输入/结果 → 辨别信息；求助 → 求助；字号 → 我的
+  (function () {
+    var groups = { input: "input", "result-high": "input", "result-mid": "input", "result-safe": "input", help: "help", settings: "settings" };
+    function mark() {
+      var id = (location.hash || "#home").slice(1);
+      var tab = groups[id] || "";
+      document.querySelectorAll(".tabbar a").forEach(function (a) { a.removeAttribute("aria-current"); if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); });
+    }
+    window.addEventListener("hashchange", mark); mark();
+  })();
+
+</script>
+
+<script src="/js/fraud-engine.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var statusEl = $("#protoStatus");
+  function setStatus(t) { if (statusEl) statusEl.textContent = t || ""; }
+  function toBase64(blob) { return new Promise(function (resolve, reject) { var r = new FileReader(); r.onload = function () { var v = String(r.result || ""); resolve(v.slice(v.indexOf(",") + 1)); }; r.onerror = function () { reject(new Error("read error")); }; r.readAsDataURL(blob); }); }
+  function parseSSE(text) { var out = []; String(text).split(/\n\n+/).forEach(function (block) { var line = block.split("\n").filter(function (l) { return l.indexOf("data:") === 0; })[0]; if (!line) return; try { out.push(JSON.parse(line.slice(5).trim())); } catch (e) {} }); return out; }
+  function viewAI(d) { return { level: d.level || "none", hint: d.hint || "", reasons: d.reasons || [], advice: d.advice || "", actions: d.actions || [], score: d.score }; }
+  function viewLocal(r) { return { level: r.level || "none", hint: r.headline || r.summary || "", reasons: (r.findings || []).map(function (f) { return f.title + (f.explain ? "：" + f.explain : ""); }), advice: r.summary || "", actions: r.actions || [], score: r.score }; }
+
+  function showResult(v) {
+    window._protoLastView = v;
+    var id = v.level === "high" ? "result-high" : (v.level === "medium" ? "result-mid" : "result-safe");
+    var scr = document.getElementById(id);
+    var lead = scr.querySelector(".lead");
+    if (lead && v.hint) lead.textContent = v.hint;
+    var why = scr.querySelector(".why p");
+    if (why) {
+      var h = "";
+      if (v.score != null) h += '<p class="why-score">风险分 <strong>' + esc(String(v.score)) + '</strong> / 100</p>';
+      if (v.reasons && v.reasons.length) h += '<p class="why-h">依据</p><ol>' + v.reasons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>';
+      if (v.advice) h += '<p class="why-h">建议</p><p>' + esc(v.advice) + '</p>';
+      if (v.actions && v.actions.length) h += '<p class="why-h">可以这样做</p><ul>' + v.actions.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>';
+      why.innerHTML = h;
+    }
+    location.hash = "#" + id;
+  }
+
+  async function analyzeText(text) {
+    text = String(text || "").trim();
+    if (text.length < 6) { setStatus("请至少输入6个字"); return; }
+    setStatus("正在看，请稍等…");
+    try {
+      var res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text }) });
+      var raw = await res.text();
+      var evts = parseSSE(raw);
+      var result = evts.filter(function (e) { return e.type === "result"; })[0];
+      if (result && result.detail) { showResult(viewAI(result.detail)); setStatus(""); return; }
+      throw new Error("no result");
+    } catch (e) {
+      try {
+        var local = window.FraudEngine && window.FraudEngine.analyze(text);
+        if (local && local.valid !== false) { showResult(viewLocal(local)); setStatus(""); return; }
+      } catch (e2) {}
+      setStatus("这次没看清，请再试一次。");
+    }
+  }
+
+  $("#protoAnalyzeBtn").addEventListener("click", function () { analyzeText($("#protoText").value); });
+
+  $("#protoPasteBtn").addEventListener("click", async function () {
+    try {
+      var t = await navigator.clipboard.readText();
+      if (t) { $("#protoText").value = t; setStatus("已粘贴，点「帮我看看」"); }
+      else setStatus("剪贴板是空的，请先复制内容");
+    } catch (e) { setStatus("请点输入框，长按后选「粘贴」"); $("#protoText").focus(); }
+  });
+
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var max = 1440, w = img.naturalWidth, h = img.naturalHeight;
+        if (Math.max(w, h) > max) { var k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+      img.src = url;
+    });
+  }
+
+  $("#protoImageInput").addEventListener("change", async function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setStatus("正在看这张图，请稍等…");
+    try {
+      var b64 = await compressImage(file);
+      var res = await fetch("/api/analyze/image", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: b64 }) });
+      var raw = await res.text();
+      var evts = parseSSE(raw);
+      var result = evts.filter(function (x) { return x.type === "result"; })[0];
+      if (result && result.detail) { showResult(viewAI(result.detail)); setStatus(""); }
+      else setStatus("图片没有识别成功，可以换一张。");
+    } catch (err) { setStatus("图片没有识别成功，可以换一张。"); }
+    e.target.value = "";
+  });
+
+  var recorder = null, voiceChunks = [], voiceStream = null;
+  var voiceBtn = $("#protoVoiceBtn"), voiceHint = $("#protoVoiceHint");
+  voiceBtn.addEventListener("click", async function () {
+    if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+    if (!navigator.mediaDevices || typeof MediaRecorder === "undefined") { setStatus("这个浏览器不能录音，可以试试输入文字。"); return; }
+    try { voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { setStatus("没有拿到麦克风权限，请在浏览器里允许后再试。"); return; }
+    voiceChunks = [];
+    var mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+    recorder = mime ? new MediaRecorder(voiceStream, { mimeType: mime }) : new MediaRecorder(voiceStream);
+    recorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) voiceChunks.push(ev.data); };
+    recorder.onstop = async function () {
+      if (voiceStream) voiceStream.getTracks().forEach(function (t) { t.stop(); });
+      voiceStream = null;
+      voiceHint.textContent = "正在识别…";
+      setStatus("正在把您说的话变成文字…");
+      try {
+        var blob = new Blob(voiceChunks, { type: recorder.mimeType || "audio/webm" });
+        var b64 = await toBase64(blob);
+        var fmt = (recorder.mimeType || "").indexOf("mp4") >= 0 ? "m4a" : ((recorder.mimeType || "").indexOf("ogg") >= 0 ? "ogg" : "webm");
+        var r = await fetch("/api/asr", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ audio: b64, format: fmt }) });
+        var d = await r.json();
+        if (d && d.status === 0 && d.text) { $("#protoText").value = d.text; analyzeText(d.text); }
+        else setStatus("没有听清，请再说一次。");
+      } catch (e) { setStatus("语音识别失败，请再试一次。"); }
+      voiceHint.textContent = "点一下开始说，说完再点一下";
+    };
+    recorder.start();
+    voiceHint.textContent = "正在听…再点一下停止";
+    setStatus("请慢慢说，说完点一下按钮。");
+  });
+
+  // 学一学：用真实六节安全课数据
+  var lessons = null;
+  function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function openLesson(i) {
+    var L = lessons[i];
+    var scr = document.getElementById("lesson");
+    var html = '<div class="backrow"><a href="#learn">← 返回上一页</a><a class="red" href="#help">求助</a></div>' +
+      '<span class="chip">第 ' + (i + 1) + ' 课 · ' + esc(L.duration || "约 30 秒") + '</span>' +
+      '<h1 class="small" style="margin-top:10px;">' + esc(L.title) + '</h1>' +
+      '<p class="lead">' + esc(L.summary) + '</p>';
+    if (L.video) html += '<video controls playsinline preload="metadata" poster="' + esc(L.video.poster) + '" style="width:100%;height:auto;border-radius:12px;margin:6px 0 12px"><source src="' + esc(L.video.src) + '" type="video/mp4"></video>';
+    html += '<div class="panel"><p>' + esc(L.scene) + '</p></div>';
+    if (L.officialGuide) {
+      var og = L.officialGuide;
+      html += '<div class="panel"><strong>官方入口 · 认准官网</strong><p>' + esc(og.notice) + '</p>' +
+        '<a class="btn" id="protoOfficialLink" target="_blank" rel="noopener noreferrer" href="' + esc(og.url) + '">' + esc(og.label) + ' →</a>' +
+        '<img src="' + esc(og.screenshot) + '" alt="' + esc(og.screenshotAlt) + '" style="width:100%;border-radius:8px;margin-top:10px" />' +
+        '<p style="font-size:.75rem;color:var(--muted);margin-top:6px">示例截图仅供认准页面，二维码已遮住，请不要扫来路不明的二维码。</p></div>';
+    }
+    html += (L.steps || []).map(function (s, k) { return '<div class="lesson-item"><span class="num">' + (k + 1) + '</span><span><strong>' + esc(s) + '</strong></span></div>'; }).join("");
+    if (L.tabs && L.tabs.length) html += L.tabs.map(function (tab) { return '<div class="panel"><strong>' + esc(tab.label) + '</strong>' + (tab.steps || []).map(function (s) { return '<p>· ' + esc(s) + '</p>'; }).join("") + '</div>'; }).join("");
+    if (L.dont && L.dont.length) html += '<div class="panel"><strong>千万别做</strong>' + L.dont.map(function (s) { return '<p>· ' + esc(s) + '</p>'; }).join("") + '</div>';
+    html += '<div class="panel green"><strong>记住一句话</strong><p>' + esc(L.tip) + '</p></div>';
+    scr.innerHTML = html;
+    var ogLink = scr.querySelector('#protoOfficialLink');
+    if (ogLink) ogLink.addEventListener('click', function (e) { if (!confirm('将离开银龄无诈，进入官方网址 fuwu.nhsa.gov.cn。\n银龄无诈不会获取或保存您的账号、密码和人脸信息。')) e.preventDefault(); });
+  }
+  async function loadLessons() {
+    try { var r = await fetch("/lessons.json"); lessons = await r.json(); } catch (e) { return; }
+    var screen = document.getElementById("learn");
+    screen.querySelectorAll(".big-action,.bigrow,.endnote").forEach(function (x) { x.remove(); });
+    var wrap = document.createElement("div");
+    var html = "";
+    lessons.forEach(function (L, i) {
+      if (i === 0) html += '<a class="big-action" href="#lesson" data-lesson-index="0"><span class="chip">先学这个 · 第 1 课</span><span class="lab" style="font-size:1.15rem;margin-top:8px;">' + esc(L.title) + '</span><span class="hint">' + esc(L.summary) + '</span></a>';
+      else html += '<a class="bigrow" href="#lesson" data-lesson-index="' + i + '"><span><strong>' + esc(L.title) + '</strong><span>' + esc(L.summary) + '</span></span><span class="arr">›</span></a>';
+    });
+    wrap.innerHTML = html;
+    screen.appendChild(wrap);
+    var note = document.createElement("p"); note.className = "endnote"; note.textContent = "六节课都在这儿，点开就能看视频、听讲解。";
+    screen.appendChild(note);
+    var quizEntry = document.createElement("a"); quizEntry.className = "bigrow"; quizEntry.href = "#quiz"; quizEntry.innerHTML = '<span><strong>反诈小测验</strong><span>四道小题，看看您会怎么办</span></span><span class="arr">›</span>'; screen.appendChild(quizEntry);
+    wrap.querySelectorAll("[data-lesson-index]").forEach(function (el) { el.addEventListener("click", function () { openLesson(Number(el.dataset.lessonIndex)); }); });
+  }
+  loadLessons();
+
+  // ---------- 反诈小测验 ----------
+  var QUIZ = [
+    { question: "接到自称“公安局”的电话，说您涉嫌洗钱，要求把钱转到“安全账户”，正确做法是？", options: ["按对方要求转账，配合调查", "挂断电话，告诉家人或拨打 96110 核实", "先加对方微信，聊清楚再说"], correct: 1, explanation: "公安机关不会通过电话办案，也没有所谓的“安全账户”。遇到这种电话，直接挂断并核实。" },
+    { question: "微信里收到一条“点击领取免费鸡蛋”的陌生链接，应该怎么办？", options: ["马上点开，反正是免费的", "先转发给朋友，一起领", "不点开，删掉或告诉家人"], correct: 2, explanation: "“免费领”常常是骗取个人信息或诱导下载的入口。陌生链接不点，免费的东西也不要贪。" },
+    { question: "家人突然用新号码发消息，说手机丢了、急需借钱，应该怎么办？", options: ["立刻转账，家人肯定有急事", "用原来保存的号码回拨，确认是不是本人", "先转一半，剩下的见面再说"], correct: 1, explanation: "头像和声音都可能被冒充。涉及借钱，一定先用原来存的号码回拨，或问一个只有家人知道的问题。" },
+    { question: "“客服”说您的百万保障要扣费，让您下载会议软件并共享屏幕关闭，应该怎么做？", options: ["按对方说的做，早点关闭扣费", "下载软件，但只共享一小会儿", "挂断，从官方 App 或电话核实"], correct: 2, explanation: "屏幕共享会让对方看到验证码和银行页面。正规客服不会要求下载会议软件、共享屏幕。" },
+  ];
+  var quizIndex = 0, quizScore = 0, quizAnswered = false;
+  function initQuiz() {
+    if (location.hash === "#quiz") { quizIndex = 0; quizScore = 0; renderQuiz(); }
+  }
+  window.addEventListener("hashchange", initQuiz);
+
+  function renderQuizBest() {
+    var el = document.getElementById("quizBest");
+    if (!el) return;
+    var best = null;
+    try { best = JSON.parse(localStorage.getItem("yinling.quizBest.v1") || "null"); } catch (e) {}
+    el.textContent = best && typeof best.score === "number" ? "最好成绩：" + best.score + " / " + QUIZ.length + " 题" : "最好成绩：还没有作答";
+  }
+  function renderQuiz() {
+    var box = document.getElementById("quizBox");
+    if (!box) return;
+    quizAnswered = false;
+    var q = QUIZ[quizIndex];
+    box.innerHTML = '<div class="chip">第 ' + (quizIndex + 1) + ' / ' + QUIZ.length + ' 题</div>' +
+      '<p class="quiz-q">' + esc(q.question) + '</p>' +
+      q.options.map(function (o, i) { return '<button class="quiz-opt" type="button" data-qi="' + i + '">' + esc(o) + '</button>'; }).join("") +
+      '<div id="quizFb"></div>';
+    renderQuizBest();
+    box.querySelectorAll(".quiz-opt").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        var pick = Number(b.dataset.qi);
+        var right = pick === q.correct;
+        if (right) quizScore++;
+        box.querySelectorAll(".quiz-opt").forEach(function (x) {
+          var i = Number(x.dataset.qi);
+          if (i === q.correct) x.classList.add("correct");
+          else if (i === pick) x.classList.add("wrong");
+        });
+        var fb = document.getElementById("quizFb");
+        fb.innerHTML = '<p class="quiz-fb">' + (right ? "答对了。" : "这题选得不对。") + esc(q.explanation) + '</p>' +
+          '<button class="btn green" type="button" id="quizNext">' + (quizIndex + 1 < QUIZ.length ? "下一题" : "看成绩") + '</button>';
+        document.getElementById("quizNext").addEventListener("click", function () {
+          quizIndex++;
+          if (quizIndex >= QUIZ.length) { showQuizResult(); } else { renderQuiz(); }
+        });
+      });
+    });
+  }
+  function showQuizResult() {
+    var box = document.getElementById("quizBox");
+    var score = quizScore, total = QUIZ.length;
+    try {
+      var prev = JSON.parse(localStorage.getItem("yinling.quizBest.v1") || "null");
+      if (!prev || score > prev.score) localStorage.setItem("yinling.quizBest.v1", JSON.stringify({ score: score, total: total }));
+    } catch (e) {}
+    box.innerHTML = '<p class="quiz-q">您答对了 ' + score + ' / ' + total + ' 题</p>' +
+      '<p class="quiz-note">' + (score === total ? "全对，真棒！" : "没关系，记住了下次就不会上当。") + '</p>' +
+      '<button class="btn green" type="button" id="quizAgain">再测一次</button>';
+    document.getElementById("quizAgain").addEventListener("click", function () { quizIndex = 0; quizScore = 0; renderQuiz(); });
+    quizIndex = 0; quizScore = 0;
+    renderQuizBest();
+  }
+  initQuiz();
+
+
+  // 字号 / 声音：沿用本站 localStorage 设置
+  try {
+    var st = JSON.parse(localStorage.getItem("yinling.settings.v1") || "{}");
+    var map = { normal: "17", large: "20", xlarge: "23" };
+    document.querySelectorAll("#fontSegs button").forEach(function (b) { b.classList.toggle("on", map[st.font || "large"] === b.dataset.size); });
+    var ar = document.getElementById("autoRead"); if (ar && typeof st.autoRead === "boolean") ar.checked = st.autoRead;
+  } catch (e) {}
+  document.querySelectorAll("#fontSegs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var st = {}; try { st = JSON.parse(localStorage.getItem("yinling.settings.v1") || "{}"); } catch (e) {}
+      st.font = b.dataset.size === "17" ? "normal" : (b.dataset.size === "23" ? "xlarge" : "large");
+      try { localStorage.setItem("yinling.settings.v1", JSON.stringify(st)); } catch (e) {}
+    });
+  });
+  var arEl = document.getElementById("autoRead");
+  if (arEl) arEl.addEventListener("change", function () { try { var st = JSON.parse(localStorage.getItem("yinling.settings.v1") || "{}"); st.autoRead = arEl.checked; localStorage.setItem("yinling.settings.v1", JSON.stringify(st)); } catch (e) {} });
+})();
+</script>
+
+
+<script>
+window.protoShare = async function () {
+  var v = window._protoLastView || {};
+  var lines = ["【银龄无诈】我收到一条可疑消息，想请家人帮我看看。"];
+  if (v.hint) lines.push("判断：" + v.hint);
+  if (v.reasons && v.reasons.length) lines.push("依据：" + v.reasons.join("；"));
+  if (v.advice) lines.push("建议：" + v.advice);
+  lines.push("以上是银龄无诈的识别结果，仅供参考，遇事请拨 96110 核实。");
+  var text = lines.join("\n");
+  try {
+    if (navigator.share) { await navigator.share({ title: "银龄无诈", text: text }); return; }
+    await navigator.clipboard.writeText(text);
+    alert("已经复制，可以发给家人了。");
+  } catch (e) {
+    try { await navigator.clipboard.writeText(text); alert("已经复制，可以发给家人了。"); } catch (e2) { alert("复制没有成功，请截图发给家人。"); }
+  }
+};
+</script>
+
+</body>
+</html>

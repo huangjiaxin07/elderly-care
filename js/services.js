@@ -49,9 +49,9 @@
         domain: "fuwu.nhsa.gov.cn",
         buttonLabel: "前往国家医保服务平台官方登录页",
         notice: "将离开银龄无诈，进入官方网址 fuwu.nhsa.gov.cn。银龄无诈不会获取或保存您的账号、密码和人脸信息。",
-        screenshot: "/assets/guides/nhsa-login.png",
+        screenshot: "/assets/guides/nhsa-login.png?v=20261230a",
         screenshotAlt: "国家医保服务平台个人登录页示例截图：顶部显示国家医保服务平台与 fuwu.nhsa.gov.cn，右上角有个人登录按钮，右侧为个人账号登录扫码区域",
-        caption: "示例截图：国家医保服务平台官方个人登录页。截图仅用于认准页面，二维码会更新，请勿直接扫码片中的二维码。",
+        caption: "示例截图：国家医保服务平台官方个人登录页。截图仅用于认准页面，图中的二维码已遮住，请不要扫来路不明的二维码。",
         pins: [
           { pos: "domain", text: "认准 fuwu.nhsa.gov.cn" },
           { pos: "login", text: "个人登录" },

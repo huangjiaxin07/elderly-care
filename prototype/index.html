@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>银龄无诈 · 建议原型</title>
+<style>
+  :root { --bg:#f4efe2; --card:#fffdf6; --ink:#23352d; --muted:#5c6b61; --green:#1e6a55; --green-d:#144b3c; --red:#b4402f; --line:#ddd3bf; --gold:#e8b64d; }
+  * { box-sizing: border-box; }
+  html { font-size: 20px; }
+  body { margin: 0; background: #e8e1d1; color: var(--ink); font-family: "Microsoft YaHei", "PingFang SC", sans-serif; line-height: 1.55; }
+  .screen { display: none; background: var(--bg); min-height: 100vh; max-width: 620px; margin: 0 auto; padding: 16px 18px 48px; }
+  .screen.active { display: block; }
+  a { color: inherit; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 2px 14px; font-size: .82rem; }
+  .brand { font-weight: 800; font-size: 1.05rem; color: var(--green); text-decoration: none; letter-spacing: 1px; }
+  .topbar .right { display: flex; align-items: center; gap: 14px; }
+  .toplink { text-decoration: none; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .toplink.red { color: var(--red); font-weight: 700; border-color: transparent; }
+  .greet { font-size: 1.32rem; font-weight: 800; margin: 18px 0 14px; }
+  .big-action { display: block; text-decoration: none; background: var(--green); color: #fffaf0; border-radius: 16px; padding: 20px 20px 18px; margin: 12px 0 14px; position: relative; }
+  .big-action .lab { font-size: 1.45rem; font-weight: 800; display: block; }
+  .big-action .sub { display: block; font-size: .82rem; opacity: .9; margin-top: 4px; }
+  .big-action .hint { display: block; font-size: .82rem; margin-top: 14px; opacity: .95; }
+  .big-action .arrow { position: absolute; right: 20px; bottom: 16px; font-size: 1.1rem; }
+  .urgent { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #f6e4d9; border: 1px solid #e8c8b4; border-radius: 14px; padding: 14px 16px; font-size: .86rem; margin: 12px 0; }
+  .urgent strong { color: var(--red); }
+  .urgent a { color: var(--red); font-weight: 800; text-decoration: none; white-space: nowrap; }
+  .learn-tip { display: block; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .learn-tip small { display: block; color: var(--muted); font-size: .72rem; }
+  .learn-tip strong { display: block; font-size: 1rem; margin: 4px 0 2px; }
+  .learn-tip span { color: var(--muted); font-size: .74rem; }
+  .footnote { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 26px; line-height: 1.8; }
+  h1 { font-size: 1.6rem; line-height: 1.35; margin: 14px 0 8px; font-weight: 900; }
+  h1.small { font-size: 1.38rem; }
+  .lead { color: var(--muted); font-size: .92rem; margin: 0 0 14px; }
+  .backrow { display:flex; justify-content: space-between; margin-bottom: 8px; }
+  .backrow a { text-decoration: none; font-size: .82rem; color: var(--muted); }
+  .backrow a.red { color: var(--red); font-weight: 700; }
+  .bigrow { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 12px 0; text-decoration: none; }
+  .bigrow .ico { width: 48px; height: 48px; border-radius: 12px; background: #e9f0e7; display: grid; place-items: center; font-size: 1.35rem; flex: none; }
+  .bigrow strong { display: block; font-size: 1.05rem; }
+  .bigrow span { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+  .bigrow .arr { margin-left: auto; color: var(--muted); font-size: 1.1rem; }
+  .smallnote { background: #efe8d8; border-radius: 12px; padding: 12px 14px; color: var(--muted); font-size: .8rem; margin-top: 16px; }
+  .badge { display: inline-block; border-radius: 999px; padding: 5px 14px; font-size: .8rem; font-weight: 800; margin-top: 8px; }
+  .badge.red { background: var(--red); color: #fff7ef; }
+  .badge.gold { background: #c68b22; color: #fff8e6; }
+  .badge.green { background: #2c7d62; color: #f4fff8; }
+  .btn { display: block; width: 100%; text-align: center; text-decoration: none; border-radius: 12px; padding: 15px 12px; font-size: 1.05rem; font-weight: 800; margin: 12px 0 0; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-family: inherit; }
+  .btn.red { background: var(--red); color: #fff8ef; border-color: var(--red); }
+  .btn.green { background: var(--green); color: #fffaf0; border-color: var(--green); }
+  .btn.slim { padding: 12px; font-size: .95rem; }
+  .why { margin-top: 16px; font-size: .84rem; }
+  .why summary { cursor: pointer; color: var(--green); font-weight: 700; }
+  .why p { color: var(--muted); font-size: .82rem; }
+  .endnote { margin-top: 18px; color: var(--muted); font-size: .82rem; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 14px 0; }
+  .panel.green { border-color: #9fc5b4; background: #f0f8f3; }
+  .panel.green strong { color: var(--green); display: block; margin-bottom: 4px; }
+  .panel p { margin: 0; font-size: .86rem; color: var(--muted); }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .twocol .btn { margin: 0; }
+  .steps { counter-reset: st; list-style: none; padding: 0; margin: 10px 0 0; }
+  .steps li { counter-increment: st; position: relative; padding-left: 40px; margin: 12px 0; font-size: .86rem; }
+  .steps li::before { content: counter(st); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: #e5d9c0; display: grid; place-items: center; font-weight: 800; font-size: .8rem; }
+  .steps li strong { display: block; }
+  .steps li span { color: var(--muted); font-size: .8rem; }
+  .lesson-item { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0; }
+  .lesson-item .num { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: .82rem; }
+  .lesson-item strong { display: block; font-size: .98rem; }
+  .lesson-item span { display: block; color: var(--muted); font-size: .8rem; }
+  .chip { display:inline-block; background:#eee5d2; border-radius:999px; padding:2px 10px; color:var(--muted); font-size:.74rem; }
+  .segs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+  .segs button { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 0; font-size: .9rem; font-weight: 700; font-family: inherit; cursor: pointer; color: var(--ink); }
+  .segs button.on { background: var(--green); color: #fff; border-color: var(--green); }
+  .switchrow { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: .86rem; }
+  .switchrow input { width: 22px; height: 22px; }
+  .field-label { font-size: .8rem; color: var(--muted); margin-top: 14px; }
+  .preview-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 8px; }
+  .preview-card small { display: block; color: var(--muted); font-size: .72rem; }
+  .preview-card p { margin: 4px 0 0; }
+  .proto-tag { position: fixed; right: 10px; bottom: 10px; background: #22362d; color: #f0eadb; font-size: 12px; padding: 4px 8px; border-radius: 6px; opacity: .7; }
+  @media (min-width: 640px) { .screen { box-shadow: 0 10px 40px rgba(0,0,0,.12); } }
+</style>
+</head>
+<body>
+
+<!-- 01 首页 -->
+<section class="screen" id="home">
+  <div class="topbar">
+    <a class="brand" href="#home">银龄无诈</a>
+    <div class="right"><a class="toplink" href="#settings">字号 / 声音</a></div>
+  </div>
+  <p class="greet">您好，遇到拿不准的事了吗？</p>
+
+  <a class="big-action" href="#input">
+    <span class="lab">帮我看看消息</span>
+    <span class="sub">把短信、微信、截图发给我，我帮您看看</span>
+    <span class="hint">贴 / 说 / 拍，都行</span>
+    <span class="arrow">→</span>
+  </a>
+
+  <div class="urgent">
+    <span><strong>已经转钱的</strong>，先拨 96110</span>
+    <a href="#help">马上求助 →</a>
+  </div>
+
+  <a class="learn-tip" href="#lesson">
+    <small>今天学一招</small>
+    <strong>陌生人让点链接，先别点</strong>
+    <span>约 10 秒</span>
+  </a>
+
+  <p class="footnote">不用下载 · 不用注册<br />不会问您的密码和验证码</p>
+</section>
+
+<!-- 02 看消息 · 输入 -->
+<section class="screen" id="input">
+  <div class="backrow"><a href="#home">← 返回首页</a><a class="red" href="#help">求助</a></div>
+  <h1>把让您拿不准的消息<br />给我看</h1>
+  <p class="lead">先别转钱、别点链接、别给验证码。</p>
+
+  <a class="bigrow" href="#result-high">
+    <span class="ico">📷</span>
+    <span><strong>拍下来 / 传截图</strong><span>拍张照片，或从相册选一张</span></span>
+    <span class="arr">›</span>
+  </a>
+  <a class="bigrow" href="#result-mid">
+    <span class="ico">🎤</span>
+    <span><strong>按住说话</strong><span>说完松手，会变成文字</span></span>
+    <span class="arr">›</span>
+  </a>
+  <a class="bigrow" href="#result-safe">
+    <span class="ico">📋</span>
+    <span><strong>把文字贴给我</strong><span>长按复制，再点这里粘贴</span></span>
+    <span class="arr">›</span>
+  </a>
+
+  <p class="smallnote"><strong>拍之前，请先遮住：</strong>姓名、证件、银行卡、验证码、住址。<br />拿不准？也可以先问问家人或社区。</p>
+</section>
+
+<!-- 03 结果 · 很可能是诈骗 -->
+<section class="screen" id="result-high">
+  <div class="backrow"><a href="#home">← 返回首页</a><a class="red" href="#help">求助</a></div>
+  <span class="badge red">很可能是诈骗</span>
+  <h1>先别转账、别点链接、<br />别给验证码。</h1>
+  <p class="lead">对方自称公检法、让您保密，这是最常见的骗术。</p>
+
+  <a class="btn red" href="#help">打 96110 问一问</a>
+  <a class="btn" href="#learn">告诉家人</a>
+
+  <details class="why"><summary>想了解更多？点这里看依据</summary>
+    <p>这类消息常冒用公安、检察院、法院的名义，说您涉嫌洗钱，要您把钱转到「安全账户」。真正的公安机关不会电话办案，也没有安全账户。</p>
+  </details>
+
+  <p class="endnote">记住：不管结果说什么，只要让您转账、要验证码、让您保密，就先停下。</p>
+</section>
+
+<!-- 04 结果 · 有点拿不准 -->
+<section class="screen" id="result-mid">
+  <div class="backrow"><a href="#home">← 返回首页</a><a class="red" href="#help">求助</a></div>
+  <span class="badge gold">这条有点拿不准</span>
+  <h1>先别转账、别点链接、<br />别给验证码。</h1>
+  <p class="lead">有点像是骗，但还不能确定。先问问家人或社区，再决定。</p>
+
+  <a class="btn green" href="#learn">把这条给家人看看</a>
+  <a class="btn" href="#help">打 96110 问一问</a>
+
+  <details class="why"><summary>想了解更多？点这里看依据</summary>
+    <p>这条消息里有些说法不太对劲，但也可能是正常通知。拿不准时，先别按对方说的做。</p>
+  </details>
+
+  <p class="endnote">在弄清楚之前，先不要按对方说的做。</p>
+</section>
+
+<!-- 05 结果 · 暂未看出明显诈骗 -->
+<section class="screen" id="result-safe">
+  <div class="backrow"><a href="#home">← 返回首页</a><a class="red" href="#help">求助</a></div>
+  <span class="badge green">暂时没看出明显诈骗</span>
+  <h1>这条看起来正常。</h1>
+  <p class="lead">至少现在，没发现常见的骗术。</p>
+
+  <div class="panel green">
+    <strong>但仍要当心</strong>
+    <p>只要涉及转账、要密码、要验证码，就先停下来问家人或社区，或打 96110。</p>
+  </div>
+
+  <a class="btn" href="#help">还有点不放心？打 96110 问问</a>
+
+  <details class="why"><summary>想了解更多？点这里看依据</summary>
+    <p>这条消息没有出现常见的诈骗话术，没有让人转账、点链接或给验证码。</p>
+  </details>
+
+  <p class="endnote">「正常」不等于可以随便转账。</p>
+</section>
+
+<!-- 06 求助 -->
+<section class="screen" id="help">
+  <div class="backrow"><a href="#home">← 返回首页</a></div>
+  <h1>先别慌，先做这几步。</h1>
+  <p class="lead">已经转钱或遇到可疑消息？按顺序来。</p>
+
+  <div class="twocol">
+    <a class="btn red slim" href="tel:110">已经转钱<br />立刻打 110</a>
+    <a class="btn green slim" href="tel:96110">只是拿不准<br />打 96110</a>
+  </div>
+
+  <h2 style="font-size:1.05rem;margin:20px 0 4px;">已经转钱？按顺序做</h2>
+  <ol class="steps">
+    <li><strong>先停下来</strong><span>不要再转钱，不要按对方说的操作。</span></li>
+    <li><strong>马上打 110 报警</strong><span>说清什么时候转的、转了多少、转给谁。</span></li>
+    <li><strong>保存证据</strong><span>聊天记录、转账凭证都留好，别急着删除。</span></li>
+  </ol>
+
+  <a class="btn green" href="#learn">把这件事告诉家人</a>
+  <p class="endnote">不要觉得丢人，也不要再转账。</p>
+</section>
+
+<!-- 07 学一招 · 选课 -->
+<section class="screen" id="learn">
+  <div class="backrow"><a href="#home">← 返回首页</a></div>
+  <h1 class="small">今天学一招</h1>
+  <p class="lead">一次学一个小动作，点开就能听。</p>
+
+  <a class="big-action" href="#lesson" style="text-decoration:none;">
+    <span class="chip">先学这个 · 第 1 课</span>
+    <span class="lab" style="font-size:1.15rem;margin-top:8px;">转账、验证码、陌生链接，<br />先停一下</span>
+    <span class="hint">三句话 · 约 30 秒</span>
+  </a>
+
+  <a class="bigrow" href="#lesson">
+    <span><strong>手机小知识 · 第 2 课</strong><span>手机总弹广告，关哪里？</span></span>
+    <span class="arr">›</span>
+  </a>
+  <a class="bigrow" href="#lesson">
+    <span><strong>手机小知识 · 第 3 课</strong><span>免密支付、自动扣费，怎么关？</span></span>
+    <span class="arr">›</span>
+  </a>
+
+  <p class="endnote">先学这三件事，其他的可以慢慢学。看不懂的字可以点「听」。</p>
+</section>
+
+<!-- 08 学一招 · 单课 -->
+<section class="screen" id="lesson">
+  <div class="backrow"><a href="#learn">← 返回上一页</a><a class="red" href="#help">求助</a></div>
+  <span class="chip">第 1 课 · 约 30 秒</span>
+  <h1 class="small" style="margin-top:10px;">这三件事，谁让您做都先停。</h1>
+
+  <div class="lesson-item"><span class="num">1</span><span><strong>让您转账？先别转。</strong><span>不管说是谁，先停下来问问家人。</span></span></div>
+  <div class="lesson-item"><span class="num">2</span><span><strong>要验证码、密码？不给。</strong><span>验证码就是您的钱，谁要都不能给。</span></span></div>
+  <div class="lesson-item"><span class="num">3</span><span><strong>让您点陌生链接？先别点。</strong><span>不认识的人发来的链接，先别点开。</span></span></div>
+
+  <div class="panel green" style="margin-top:16px;">
+    <strong>记住一句话</strong>
+    <p>拿不准，先问问家人，或打 96110。</p>
+  </div>
+
+  <p class="endnote">如果已经按对方说的做了，马上打 110 报警。</p>
+</section>
+
+<!-- 09 字号 / 声音 -->
+<section class="screen" id="settings">
+  <div class="topbar">
+    <a class="brand" href="#home">银龄无诈</a>
+    <div class="right"><a class="toplink" href="#home">返回首页</a></div>
+  </div>
+  <p class="greet" style="font-size:1.1rem;">字号和声音，按您舒服的来。</p>
+
+  <div class="preview-card"><small>预览</small><p>明天上午九点，社区有健康讲座。</p></div>
+
+  <p class="field-label">字号</p>
+  <div class="segs" id="fontSegs">
+    <button type="button" data-size="17">大</button>
+    <button type="button" data-size="20" class="on">更大</button>
+    <button type="button" data-size="23">最大</button>
+  </div>
+
+  <label class="switchrow" for="autoRead"><span>每一段帮我读出来</span><input type="checkbox" id="autoRead" checked /></label>
+
+  <a class="btn green" href="#home" style="margin-top:18px;">完成</a>
+  <p class="endnote" style="text-align:center;"><a href="#home" onclick="try{localStorage.removeItem('proto-log')}catch(e){}" style="color:var(--muted)">清空本机的记录</a></p>
+</section>
+
+<div class="proto-tag">建议原型 · 本地预览</div>
+
+<script>
+(function () {
+  var screens = Array.prototype.slice.call(document.querySelectorAll(".screen"));
+  function show() {
+    var id = (location.hash || "#home").slice(1);
+    if (!document.getElementById(id)) id = "home";
+    screens.forEach(function (s) { s.classList.toggle("active", s.id === id); });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+
+  var segs = document.querySelectorAll("#fontSegs button");
+  segs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      segs.forEach(function (x) { x.classList.remove("on"); });
+      b.classList.add("on");
+      document.documentElement.style.fontSize = b.dataset.size + "px";
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -207,6 +207,14 @@
         title: "冒充医保工作人员诈骗（讲解视频）",
         caption: "约 30 秒的讲解视频：医保有问题，打的电话自己查，不要点陌生链接。",
       },
+      officialGuide: {
+        url: "https://fuwu.nhsa.gov.cn/nationalHallSt/#/personLogin",
+        domain: "fuwu.nhsa.gov.cn",
+        label: "前往国家医保服务平台官方登录页",
+        notice: "将离开银龄无诈，进入官方网址 fuwu.nhsa.gov.cn。银龄无诈不会获取或保存您的账号、密码和人脸信息。",
+        screenshot: "/assets/guides/nhsa-login.png?v=20261230a",
+        screenshotAlt: "国家医保服务平台个人登录页示例截图",
+      },
       scene: "接到电话或短信，对方自称医保局工作人员，说您的医保卡被违规使用、涉嫌洗钱，要您把钱转到「安全账户」，或者点击链接办理。",
       steps: [
         "先挂断，不要按对方说的做。",
