@@ -136,6 +136,11 @@
   .endnote-high { margin-top: 18px; padding: 14px 16px; background: #fff4e5; border: 2px solid #e0a53a; border-radius: 12px; text-align: center; color: var(--ink); font-size: .86rem; line-height: 1.8; font-weight: 600; }
 
   .btn.btn-greenline { color: var(--green); border-color: var(--green); border-width: 2px; background: var(--card); }
+
+  /* 每页左上角品牌 logo：放在文字（银龄无诈 / 返回首页 / 返回上一页）左边 */
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .proto-logo { width: 26px; height: 26px; border-radius: 7px; display: block; flex: none; }
+  .backrow a { display: inline-flex; align-items: center; gap: 6px; }
 </style>
 </head>
 <body>
@@ -143,7 +148,7 @@
 <!-- 01 首页 -->
 <section class="screen" id="home">
   <div class="topbar">
-    <a class="brand" href="#home">银龄无诈</a>
+    <a class="brand" href="#home"><img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />银龄无诈</a>
     <div class="right"><a class="toplink" href="#settings">字号 / 声音</a></div>
   </div>
   <p class="greet">您好，遇到拿不准的事了吗？</p>
@@ -171,7 +176,7 @@
 
 <!-- 02 看消息 · 输入 -->
 <section class="screen" id="input">
-  <div class="backrow"><a href="#home">← 返回首页</a><a class="red" href="#help">求助</a></div>
+  <div class="backrow"><a href="#home"<img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />← 返回首页</a><a class="red" href="#help">求助</a></div>
   <h1>把让您拿不准的消息<br />给我看</h1>
   <p class="lead">先别转钱、别点链接、别给验证码。</p>
 
@@ -203,7 +208,7 @@
 
 <!-- 03 结果 · 很可能是诈骗 -->
 <section class="screen" id="result-high">
-  <div class="backrow"><a href="#home">← 返回首页</a><a class="red" href="#help">求助</a></div>
+  <div class="backrow"><a href="#home"<img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />← 返回首页</a><a class="red" href="#help">求助</a></div>
   <span class="badge red">很可能是诈骗</span>
   <h1>先别转账、别点链接、<br />别给验证码。</h1>
   <p class="lead">对方自称公检法、让您保密，这是最常见的骗术。</p>
@@ -220,7 +225,7 @@
 
 <!-- 04 结果 · 有点拿不准 -->
 <section class="screen" id="result-mid">
-  <div class="backrow"><a href="#home">← 返回首页</a><a class="red" href="#help">求助</a></div>
+  <div class="backrow"><a href="#home"<img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />← 返回首页</a><a class="red" href="#help">求助</a></div>
   <span class="badge gold">这条有点拿不准</span>
   <h1>先别转账、别点链接、<br />别给验证码。</h1>
   <p class="lead">有点像是骗，但还不能确定。先问问家人或社区，再决定。</p>
@@ -237,7 +242,7 @@
 
 <!-- 05 结果 · 暂未看出明显诈骗 -->
 <section class="screen" id="result-safe">
-  <div class="backrow"><a href="#home">← 返回首页</a><a class="red" href="#help">求助</a></div>
+  <div class="backrow"><a href="#home"<img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />← 返回首页</a><a class="red" href="#help">求助</a></div>
   <span class="badge green">暂时没看出明显诈骗</span>
   <h1>这条看起来正常。</h1>
   <p class="lead">至少现在，没发现常见的骗术。</p>
@@ -258,7 +263,7 @@
 
 <!-- 06 求助 -->
 <section class="screen" id="help">
-  <div class="backrow"><a href="#home">← 返回首页</a></div>
+  <div class="backrow"><a href="#home"<img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />← 返回首页</a></div>
   <h1>先别慌，先做这几步。</h1>
   <p class="lead">已经转钱或遇到可疑消息？按顺序来。</p>
 
@@ -280,7 +285,7 @@
 
 <!-- 07 学一招 · 选课 -->
 <section class="screen" id="learn">
-  <div class="backrow"><a href="#home">← 返回首页</a></div>
+  <div class="backrow"><a href="#home"<img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />← 返回首页</a></div>
   <h1 class="small">今天学一招</h1>
   <p class="lead">一次学一个小动作，点开就能听。</p>
 
@@ -304,7 +309,7 @@
 
 <!-- 08 学一招 · 单课 -->
 <section class="screen" id="lesson">
-  <div class="backrow"><a href="#learn">← 返回上一页</a><a class="red" href="#help">求助</a></div>
+  <div class="backrow"><a href="#learn"<img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />← 返回上一页</a><a class="red" href="#help">求助</a></div>
   <span class="chip">第 1 课 · 约 30 秒</span>
   <h1 class="small" style="margin-top:10px;">这三件事，谁让您做都先停。</h1>
 
@@ -322,7 +327,7 @@
 
 <!-- 08b 反诈小测验 -->
 <section class="screen" id="quiz">
-  <div class="backrow"><a href="#learn">← 返回上一页</a><a class="red" href="#help">求助</a></div>
+  <div class="backrow"><a href="#learn"<img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />← 返回上一页</a><a class="red" href="#help">求助</a></div>
   <h1 class="small">反诈小测验</h1>
   <p class="lead">遇到这些情况，您会怎么办？四道小题，选错了也没关系，会告诉您为什么。</p>
   <p class="quiz-best" id="quizBest"></p>
@@ -332,7 +337,7 @@
 <!-- 09 字号 / 声音 -->
 <section class="screen" id="settings">
   <div class="topbar">
-    <a class="brand" href="#home">银龄无诈</a>
+    <a class="brand" href="#home"><img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />银龄无诈</a>
     <div class="right"><a class="toplink" href="#home">返回首页</a></div>
   </div>
   <p class="greet" style="font-size:1.1rem;">把字和声音调到最舒服</p>
@@ -525,7 +530,7 @@
   function openLesson(i) {
     var L = lessons[i];
     var scr = document.getElementById("lesson");
-    var html = '<div class="backrow"><a href="#learn">← 返回上一页</a><a class="red" href="#help">求助</a></div>' +
+    var html = '<div class="backrow"><a href="#learn"<img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />← 返回上一页</a><a class="red" href="#help">求助</a></div>' +
       '<span class="chip">第 ' + (i + 1) + ' 课 · ' + esc(L.duration || "约 30 秒") + '</span>' +
       '<h1 class="small" style="margin-top:10px;">' + esc(L.title) + '</h1>' +
       '<p class="lead">' + esc(L.summary) + '</p>';
