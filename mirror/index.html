@@ -779,6 +779,7 @@ window.protoShare = async function () {
   function readAloud(text, el) {
     text = speakable(clean(text));
     if (!text) return;
+    if (window.stopLessonVoice) window.stopLessonVoice();
     stopRead();
     var seq = ++readSeq;
     markActive(el || null);
@@ -809,9 +810,10 @@ window.protoShare = async function () {
 
   // 只读“不可跳转的框”：点面板/提示框里的文字就朗读它；链接、按钮、输入框照常操作，不朗读
   document.addEventListener("click", function (e) {
-    if (!autoOn()) return;
+    var lessonVoicePlaying = window.isLessonVoiceActive && window.isLessonVoiceActive();
+    if (!autoOn() && !lessonVoicePlaying) return;
     if (e.target.closest("a,button,input,textarea,select,summary,label")) return;
-    var mod = e.target.closest(".panel,.lesson-item,.smallnote,.preview-card,.endnote-high,.why,.field-label,.chip");
+    var mod = e.target.closest(".panel,.lesson-item,.smallnote,.preview-card,.endnote-high,.why,.field-label,.chip,#lesson h1,#lesson .lead");
     if (!mod) return;
     // 正在读同一个框时，再点一下 → 停止
     if (activeEl === mod && (readSeq > 0)) { stopRead(); return; }
@@ -877,6 +879,7 @@ window.protoShare = async function () {
       .catch(function () { stopLessonVoice(); });
   }
   window.stopLessonVoice = stopLessonVoice;
+  window.isLessonVoiceActive = function () { return lv.active; };
   window.initLessonVoice = function (L, scr) {
     var btn = scr.querySelector("#lessonVoiceBtn");
     if (!btn) return;
