@@ -20,3 +20,9 @@ server/tests/*.mp3
 语音分级清单.md
 语音播报-改动清单.md
 backups/
+
+# 微信小程序相关密钥/本地配置
+.secret
+docs/privatewx.key
+miniprogram/project.private.config.json
+miniprogram/project.config.json

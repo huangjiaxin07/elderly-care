@@ -1,0 +1,130 @@
+page {
+  background: #f4efe2;
+}
+.page {
+  min-height: 100vh;
+  padding: 28rpx 36rpx 220rpx;
+  box-sizing: border-box;
+  color: #23352d;
+  background: #f4efe2;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6rpx 2rpx 18rpx;
+}
+.brand {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #1e6a55;
+  letter-spacing: 2rpx;
+}
+.toplink {
+  font-size: 26rpx;
+  color: #5c6b61;
+  border-bottom: 1px solid #ddd3bf;
+  padding-bottom: 2rpx;
+}
+.greet {
+  display: block;
+  font-size: 46rpx;
+  font-weight: 800;
+  line-height: 1.4;
+  margin: 20rpx 0 28rpx;
+}
+.big-action {
+  background: #1e6a55;
+  color: #fffaf0;
+  border-radius: 28rpx;
+  padding: 38rpx 36rpx 30rpx;
+  margin-bottom: 24rpx;
+}
+.big-title {
+  display: block;
+  font-size: 52rpx;
+  font-weight: 800;
+}
+.big-sub {
+  display: block;
+  font-size: 28rpx;
+  opacity: 0.92;
+  margin-top: 8rpx;
+}
+.big-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20rpx;
+}
+.big-hint { font-size: 28rpx; }
+.big-arrow { font-size: 36rpx; }
+.urgent {
+  background: #f6e4d9;
+  border: 1px solid #e8c8b4;
+  border-radius: 24rpx;
+  padding: 24rpx 28rpx;
+  margin-bottom: 22rpx;
+  text-align: right;
+}
+.u-text {
+  display: block;
+  text-align: left;
+  font-size: 30rpx;
+}
+.u-strong { color: #b4402f; font-weight: 700; }
+.u-link {
+  display: block;
+  color: #b4402f;
+  font-size: 28rpx;
+  font-weight: 800;
+  margin-top: 10rpx;
+}
+.learn {
+  background: #eef4ff;
+  border: 1px solid #ddd3bf;
+  border-radius: 24rpx;
+  padding: 26rpx 30rpx;
+}
+.small { font-size: 24rpx; color: #5c6b61; }
+.learn-title {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 800;
+  margin: 6rpx 0 4rpx;
+}
+.learn-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.learn-go { color: #1e6a55; font-size: 26rpx; font-weight: 800; }
+.footnote {
+  text-align: center;
+  margin-top: 48rpx;
+  color: #5c6b61;
+  font-size: 26rpx;
+}
+.footnote text { display: block; line-height: 1.8; }
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  background: #fffdf6;
+  border-top: 2px solid #ddd3bf;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 112rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #23352d;
+}
+.tab-icon { font-size: 40rpx; line-height: 1.1; }

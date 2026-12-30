@@ -1,0 +1,51 @@
+<view class="page">
+  <view class="topbar">
+    <text class="brand">银龄无诈</text>
+    <text class="toplink" bindtap="open" data-target="#settings">字号 / 声音</text>
+  </view>
+
+  <text class="greet">您好，遇到拿不准的事了吗？</text>
+
+  <view class="big-action" bindtap="open" data-target="#input">
+    <text class="big-title">帮我看看消息</text>
+    <text class="big-sub">把短信、微信、截图发给我，我帮您看看</text>
+    <view class="big-row">
+      <text class="big-hint">贴 / 说 / 拍，都行</text>
+      <text class="big-arrow">→</text>
+    </view>
+  </view>
+
+  <view class="urgent">
+    <text class="u-text"><text class="u-strong">已经转钱的</text>，先拨 96110</text>
+    <text class="u-link" bindtap="open" data-target="#help">马上求助 →</text>
+  </view>
+
+  <view class="learn" bindtap="open" data-target="#learn">
+    <text class="small">今天学一招</text>
+    <text class="learn-title">陌生人让点链接，先别点</text>
+    <view class="learn-row">
+      <text class="learn-go">学一学 →</text>
+      <text class="small">约 30 秒</text>
+    </view>
+  </view>
+
+  <view class="footnote">
+    <text>不用下载 · 不用注册</text>
+    <text>不会问您的密码和验证码</text>
+  </view>
+
+  <view class="tabbar">
+    <view class="tab" bindtap="open" data-target="#input">
+      <text class="tab-icon">🔍</text>
+      <text>辨别信息</text>
+    </view>
+    <view class="tab" bindtap="open" data-target="#help">
+      <text class="tab-icon">☎</text>
+      <text>求助</text>
+    </view>
+    <view class="tab" bindtap="open" data-target="#learn">
+      <text class="tab-icon">📖</text>
+      <text>学一招</text>
+    </view>
+  </view>
+</view>

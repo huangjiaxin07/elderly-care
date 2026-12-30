@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/webview/webview"
+  ],
+  "window": {
+    "navigationBarTitleText": "银龄无诈",
+    "navigationBarBackgroundColor": "#f4efe2",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f4efe2",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
