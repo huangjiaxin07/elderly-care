@@ -360,7 +360,7 @@
 <nav class="tabbar" aria-label="底部导航">
   <a href="#input" data-tab="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg><span>辨别信息</span></a>
   <a href="#help" data-tab="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 18v-5a6 6 0 0 1 12 0v5"/><path d="M4 21h16M12 2v2M4.5 5.5l1.4 1.4M19.5 5.5l-1.4 1.4"/><path d="M9 18h6"/></svg><span>求助</span></a>
-  <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><span>我的</span></a>
+  <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><span>学一招</span></a>
 </nav>
 
 <div class="proto-tag">镜像预览 · 按建议原型改版</div>
@@ -389,7 +389,7 @@
 
   // 底部栏高亮：输入/结果 → 辨别信息；求助 → 求助；字号 → 我的
   (function () {
-    var groups = { input: "input", "result-high": "input", "result-mid": "input", "result-safe": "input", help: "help", settings: "settings" };
+    var groups = { input: "input", "result-high": "input", "result-mid": "input", "result-safe": "input", help: "help", learn: "learn", lesson: "learn" };
     function mark() {
       var id = (location.hash || "#home").slice(1);
       var tab = groups[id] || "";
