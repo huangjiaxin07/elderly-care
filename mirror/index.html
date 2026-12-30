@@ -158,6 +158,12 @@
   .lesson-voice-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--green); background: var(--surface); color: var(--green); border-radius: 999px; padding: 3px 12px; font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; line-height: 1.5; }
   .lesson-voice-btn[aria-pressed="true"] { background: var(--green); color: #fff; }
   .lesson-voice-btn.is-speaking { box-shadow: 0 0 0 4px rgba(30, 106, 85, .18); }
+
+  /* 真实案例：每个标题右侧的播报按钮 */
+  #casesList summary.case-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; }
+  #casesList summary.case-summary::-webkit-details-marker { display: none; }
+  .case-sum-wrap { flex: 1; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .case-voice-btn { font-size: .72rem; padding: 2px 10px; }
 </style>
 </head>
 <body>
@@ -705,14 +711,24 @@
     var list = document.getElementById("casesList");
     if (!list || list.getAttribute("data-built")) return;
     list.setAttribute("data-built", "1");
-    list.innerHTML = CASES.map(function (c) {
-      return '<details class="panel"><summary><strong>' + escCase(c.title) + '</strong> <span class="chip">' + escCase(c.label) + '</span></summary>' +
+    list.innerHTML = CASES.map(function (c, idx) {
+      return '<details class="panel"><summary class="case-summary"><span class="case-sum-wrap"><strong>' + escCase(c.title) + '</strong> <span class="chip">' + escCase(c.label) + '</span></span><button type="button" class="lesson-voice-btn case-voice-btn" data-case-voice="' + idx + '" aria-pressed="false" title="播报这个案例"><span class="lv-ico">🔊</span><span class="lv-label">播报</span></button></summary>' +
         '<p class="case-label">骗子怎么一步步做</p><p>' + escCase(c.steps) + '</p>' +
         '<p class="case-label">老人为什么信了</p><p>' + escCase(c.why) + '</p>' +
         '<p class="case-label">损失</p><p>' + escCase(c.loss) + '</p>' +
         '<p class="case-label">教训</p><p>' + escCase(c.lesson) + '</p>' +
         '<p class="case-source">原文：<a href="' + escCase(c.source.url) + '" target="_blank" rel="noopener noreferrer">' + escCase(c.source.name) + '《' + escCase(c.source.title) + '》</a>（' + escCase(c.source.date) + '）</p></details>';
     }).join("");
+    list.querySelectorAll("[data-case-voice]").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var c = CASES[Number(btn.dataset.caseVoice)];
+        if (!c) return;
+        var text = [c.title, c.steps, c.why, c.loss, c.lesson].join("。");
+        if (window.toggleTextVoice) window.toggleTextVoice(text, btn);
+      });
+    });
   }
   buildCases();
 </script>
@@ -880,6 +896,18 @@ window.protoShare = async function () {
   }
   window.stopLessonVoice = stopLessonVoice;
   window.isLessonVoiceActive = function () { return lv.active; };
+  window.toggleTextVoice = function (text, btn) {
+    if (lv.active && lv.btn === btn) { stopLessonVoice(); return; }
+    stopLessonVoice();
+    if (window.__protoAutoStop) window.__protoAutoStop();
+    lv.btn = btn;
+    lv.chunks = chunkText(clean(text));
+    lv.i = 0;
+    lv.active = true;
+    lv.pausedByVideo = false;
+    setBtn(true);
+    playChunk();
+  };
   window.initLessonVoice = function (L, scr) {
     var btn = scr.querySelector("#lessonVoiceBtn");
     if (!btn) return;
