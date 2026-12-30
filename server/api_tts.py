@@ -7,6 +7,8 @@
 命中缓存不产生任何 API 调用。
 """
 
+import hashlib
+import os
 import threading
 from collections import OrderedDict
 
@@ -21,6 +23,37 @@ bp = Blueprint("tts", __name__, url_prefix="/api")
 
 _cache = OrderedDict()
 _lock = threading.Lock()
+
+
+_TTS_CACHE_DIR = os.getenv("TTS_CACHE_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tts_cache"))
+
+
+def _disk_path(key):
+    return os.path.join(_TTS_CACHE_DIR, hashlib.sha256(key.encode("utf-8")).hexdigest() + ".mp3")
+
+
+def _disk_get(key):
+    try:
+        with open(_disk_path(key), "rb") as f:
+            data = f.read()
+        return data or None
+    except OSError:
+        return None
+
+
+def _disk_put(key, audio):
+    """持久化缓存：同一条文字只合成一次，文件长期保留、不自动清理。"""
+    try:
+        os.makedirs(_TTS_CACHE_DIR, exist_ok=True)
+        p = _disk_path(key)
+        tmp = p + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(audio)
+        os.replace(tmp, p)
+    except OSError:
+        pass
+
+
 
 
 def _cache_key(text, voice, speed):
@@ -92,13 +125,19 @@ def synthesize():
     cached = audio is not None
 
     if not cached:
-        try:
-            audio = ai.tts(text, voice=voice, speed=speed)
-        except ai.AiError as error:
-            raise ApiError(1099, "语音合成失败")
-        if not audio:
-            raise ApiError(1099, "语音合成失败")
-        _cache_put(key, audio)
+        audio = _disk_get(key)
+        if audio:
+            cached = True
+            _cache_put(key, audio)
+        else:
+            try:
+                audio = ai.tts(text, voice=voice, speed=speed)
+            except ai.AiError:
+                raise ApiError(1099, "语音合成失败")
+            if not audio:
+                raise ApiError(1099, "语音合成失败")
+            _disk_put(key, audio)
+            _cache_put(key, audio)
 
     response = Response(audio, mimetype="audio/mpeg")
     response.headers["Content-Length"] = str(len(audio))
