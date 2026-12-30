@@ -706,8 +706,14 @@ window.protoShare = async function () {
     } catch (e) {}
   }
   function markActive(el) { clearActive(); if (el) { activeEl = el; try { el.classList.add("is-reading"); } catch (e) {} } }
+  function speakable(s) {
+    var map = "零一二三四五六七八九";
+    return String(s).replace(/(?<!\d)(?:96110|12393|12333|12378|12315|10086|10010|10000|110|120|119|122)(?!\d)/g, function (m) {
+      return m.split("").map(function (c) { return map.charAt(Number(c)); }).join("");
+    });
+  }
   function readAloud(text, el) {
-    text = clean(text);
+    text = speakable(clean(text));
     if (!text) return;
     stopRead();
     var seq = ++readSeq;
