@@ -149,7 +149,7 @@ class Config:
 
     # ---- 语音合成 ----
     TTS_MAX_TEXT = _int("TTS_MAX_TEXT", 500)
-    TTS_PER_IP_PER_MIN = _int("TTS_PER_IP_PER_MIN", 10)
+    TTS_PER_IP_PER_MIN = _int("TTS_PER_IP_PER_MIN", 120)
     TTS_CACHE_SIZE = _int("TTS_CACHE_SIZE", 64)
 
     # ---- 语音识别（ASR）----
