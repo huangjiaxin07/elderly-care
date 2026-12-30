@@ -141,6 +141,16 @@
   .brand { display: flex; align-items: center; gap: 8px; }
   .proto-logo { width: 26px; height: 26px; border-radius: 7px; display: block; flex: none; }
   .backrow a { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* 真实诈骗案例 */
+  #casesList details { margin: 10px 0; }
+  #casesList summary { cursor: pointer; font-weight: 800; font-size: .95rem; }
+  #casesList summary .chip { margin-left: 6px; }
+  #casesList .case-label { margin: 10px 0 2px; color: var(--green); font-weight: 800; font-size: .82rem; }
+  #casesList details p:not(.case-label) { margin: 0 0 6px; font-size: .86rem; line-height: 1.7; }
+
+  #casesList .case-source { margin-top: 10px; font-size: .78rem; line-height: 1.6; color: var(--muted); }
+  #casesList .case-source a { color: var(--green); text-decoration: underline; word-break: break-all; }
 </style>
 </head>
 <body>
@@ -332,6 +342,15 @@
   <p class="lead">遇到这些情况，您会怎么办？四道小题，选错了也没关系，会告诉您为什么。</p>
   <p class="quiz-best" id="quizBest"></p>
   <div id="quizBox"></div>
+</section>
+
+<!-- 08c 真实诈骗案例讲解 -->
+<section class="screen" id="cases">
+  <div class="backrow"><a href="#learn"><img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />← 返回上一页</a><a class="red" href="#help">求助</a></div>
+  <h1 class="small">真实诈骗案例讲解</h1>
+  <p class="lead">以下案例来自公开新闻报道，每则末尾附原文链接。看看骗子是怎么一步步让人上当的。</p>
+  <div id="casesList"></div>
+  <p class="endnote">记住：凡是让您转账、要验证码、让您保密的，先停下来问家人或打 96110。</p>
 </section>
 
 <!-- 09 字号 / 声音 -->
@@ -565,7 +584,8 @@
     screen.appendChild(wrap);
     var note = document.createElement("p"); note.className = "endnote"; note.textContent = "六节课都在这儿，点开就能看视频、听讲解。";
     screen.appendChild(note);
-    var quizEntry = document.createElement("a"); quizEntry.className = "bigrow"; quizEntry.href = "#quiz"; quizEntry.innerHTML = '<span><strong>反诈小测验</strong><span>四道小题，看看您会怎么办</span></span><span class="arr">›</span>'; screen.appendChild(quizEntry);
+    var quizEntry = document.createElement("a"); quizEntry.className = "bigrow"; quizEntry.href = "#quiz"; quizEntry.innerHTML = '<span><strong>反诈小测验</strong><span>八道小题，看看您会怎么办</span></span><span class="arr">›</span>'; screen.appendChild(quizEntry);
+    var casesEntry = document.createElement("a"); casesEntry.className = "bigrow"; casesEntry.href = "#cases"; casesEntry.innerHTML = '<span><strong>真实诈骗案例讲解</strong><span>六个真实故事，看看骗子怎么让人上当</span></span><span class="arr">›</span>'; screen.appendChild(casesEntry);
     wrap.querySelectorAll("[data-lesson-index]").forEach(function (el) { el.addEventListener("click", function () { openLesson(Number(el.dataset.lessonIndex)); }); });
   }
   loadLessons();
@@ -576,6 +596,10 @@
     { question: "微信里收到一条“点击领取免费鸡蛋”的陌生链接，应该怎么办？", options: ["马上点开，反正是免费的", "先转发给朋友，一起领", "不点开，删掉或告诉家人"], correct: 2, explanation: "“免费领”常常是骗取个人信息或诱导下载的入口。陌生链接不点，免费的东西也不要贪。" },
     { question: "家人突然用新号码发消息，说手机丢了、急需借钱，应该怎么办？", options: ["立刻转账，家人肯定有急事", "用原来保存的号码回拨，确认是不是本人", "先转一半，剩下的见面再说"], correct: 1, explanation: "头像和声音都可能被冒充。涉及借钱，一定先用原来存的号码回拨，或问一个只有家人知道的问题。" },
     { question: "“客服”说您的百万保障要扣费，让您下载会议软件并共享屏幕关闭，应该怎么做？", options: ["按对方说的做，早点关闭扣费", "下载软件，但只共享一小会儿", "挂断，从官方 App 或电话核实"], correct: 2, explanation: "屏幕共享会让对方看到验证码和银行页面。正规客服不会要求下载会议软件、共享屏幕。" },
+    { question: "接到自称“医保局”的电话，说您的医保卡违规套现，要您把钱转到“安全账户”，应该怎么办？", options: ["按对方说的转钱，证明自己清白", "挂断，自己打 12393 或去医保大厅问", "点对方发来的链接填卡号"], correct: 1, explanation: "医保局不会打电话让您往“安全账户”转钱。有疑问自己打 12393 或去医保大厅问。" },
+    { question: "视频里“儿子”说在外面出了事，急用钱，让您马上转 5 千，应该怎么办？", options: ["马上转，孩子的事要紧", "挂断，用原来存的号码打回去确认", "先转一半，剩下等等再说"], correct: 1, explanation: "视频里的脸和声音也可能是装的。转账前，先用原来的号码打回去确认。" },
+    { question: "有人说有个“养老公寓项目”，年赚 20%，保本保息、稳赚不赔，该怎么办？", options: ["马上投钱，稳赚不赔", "先投一点试试看", "不投钱，先和家人商量"], correct: 2, explanation: "高收益、保本、稳赚不赔，多半是骗局。投资前先和家人商量。" },
+    { question: "收到短信说“养老金补贴已到账，点链接领取”，应该怎么办？", options: ["点开链接，填上银行卡号", "不点链接，去官方 App 或问社区", "转发给好友一起领"], correct: 1, explanation: "补贴、养老金不会让您点陌生短信链接。去官方 App、社区或社保部门问清楚。" },
   ];
   var quizIndex = 0, quizScore = 0, quizAnswered = false;
   function initQuiz() {
@@ -656,6 +680,31 @@
   var arEl = document.getElementById("autoRead");
   if (arEl) arEl.addEventListener("change", function () { try { var st = JSON.parse(localStorage.getItem("yinling.settings.v1") || "{}"); st.autoRead = arEl.checked; localStorage.setItem("yinling.settings.v1", JSON.stringify(st)); } catch (e) {} });
 })();
+
+  // ---------- 真实诈骗案例讲解（来源：公开新闻报道，每则末尾附原文链接） ----------
+  function escCase(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  var CASES = [
+    { label: "第 1 课", title: "“社保局”来电话，转接给了“民警”", steps: "湖北当阳的七旬老人林先生，接到一个本地号码的来电。对方自称社保局工作人员，说他的银行卡在上海被人刷卡消费了两万多元。林先生说自己没去过上海，对方马上说可以替他报警，还把电话“转接”给了“公安局民警”。电话那头的“民警”让他配合调查，否则就要把他带走关起来，又让他在手机上下载一个小众 App，在视频里给他看“警察”的样子和一张银行卡，要他报出银行卡号码和密码，还让他把 4 万元定期存单转到卡上，到银行门口再打电话。", why: "对方能说出他的姓名，打来的是本地号码；从“社保局”转接到“公安局”，听着很正规。林先生怕被关起来，也怕社保卡被冻结，就慌了神。", loss: "差点把 4 万元定期存单转走。银行柜员觉得不对劲，马上报警；民警赶到后，钱保住了。", lesson: "真公安不会电话办案。不管是“社保局”还是“公安局”打来的，一让转账，就挂断，自己打 96110 或到派出所问。", source: { name: "央视新闻客户端 / 正义网", title: "骗子冒充公检法“接力”演戏 银行柜员报警保住养老钱", date: "2026-11-04", url: "https://www.jcrb.com/livenews/2026/202611/t20261104_1045766.html" } },
+    { label: "第 2 课", title: "35 元的“赔偿”，差点骗走 35 万", steps: "南京鼓楼 80 岁的张奶奶接到“客服”电话，说她买的食用油在运输路上破损了，快递公司愿意赔她 35 元。张奶奶信了，按对方说的，把支付软件、银行卡信息、密码和验证码都告诉了他。接着，她的手机突然黑屏了。", why: "只赔 35 元，数目很小，张奶奶没往坏处想；对方又是“客服”，说的还是她刚买的东西。", loss: "对方已经用她的账号买了 2 万元的金条，支付软件里剩下的 33 万也快要被转走。张奶奶赶紧跑到派出所，民警联系官方客服和快递公司，把金条拦住、把账户冻结，35 万养老钱保住了。", lesson: "退款、赔偿不会要您的密码和验证码。不管赔多少，都要自己到官方 App 里找客服核实。", source: { name: "光明网 / 南京警方", title: "35元“赔偿金”？险被骗走35万", date: "2026-03-11", url: "https://m.gmw.cn/2026-03/11/content_1304372011.htm" } },
+    { label: "第 3 课", title: "老保险员拿来一张“假保单”", steps: "武汉的陈爷爷独自生活。以前帮他办保险的张某，2025 年 2 月辞了职。他打电话给陈爷爷，说有一款“限量版”的养老保险，一次性交 30 万，就能“保晚年无忧”。陈爷爷嫌贵，张某就拿出 1 万块钱放在老人面前，说是专门给他申请的“返利”。后来又说老人的卡每天只能转 10 万，得先把钱转到张某自己的账户，凑齐了再交给公司。陈爷爷前后给他转了 29.9 万元。", why: "张某做保险时和陈爷爷很熟，平时还常来陪他说话；老人觉得“他天天陪我，就想支持他”，又看到 1 万元“返利”，就信了。", loss: "被骗 29.9 万元。后来陈爷爷在保险公司年会上得知张某早已辞职，拿出假保单去公司核实，才知道上了当。案发后，钱已全部退赔。", lesson: "保险、理财，钱只能交给公司，不能转给业务员个人。大额交钱之前，先跟儿女说一声，打个官方电话核实。", source: { name: "正义网", title: "离职保险员拿出假保单 独居老爷爷被骗近30万", date: "2026-12-29", url: "https://www.jcrb.com/livenews/2026/202612/t20261229_1082657.html" } },
+    { label: "第 4 课", title: "刚加微信几天的“远房表弟”", steps: "北京石景山一位 80 多岁的老人，在微信上认识了一个自称“远房表弟”的人。对方每天嘘寒问暖，刚加微信几天，就说老家修房急需用钱，张口就要几千元，还把银行账号发了过来，一直催老人去转账。", why: "老人觉得“都是亲戚，帮衬是应该的”；对方又天天问候，很快就熟络了。幸好老人不会用手机转账，到社区找人帮忙。", loss: "这次没有损失。社区工作人员一听“转账”就警觉起来，马上叫来社区民警。民警联系老人的子女，家属说家里根本没有南方的“远房亲戚”。老人这才放弃了转账。", lesson: "亲戚、熟人借钱，也要先打原来的电话核实。拿不准，就去社区问，或打 110、96110。", source: { name: "北京日报客户端 / 中工网", title: "远房亲戚刚加微信几天就让转账？老人求助社区撞破骗局", date: "2026-02-05", url: "https://www.workercn.cn/c/2026-02-05/8727233.shtml" } },
+    { label: "第 5 课", title: "“医保卡套现 268 万”？差点转走 43 万", steps: "湖北十堰的刘大爷接到电话，对方自称“医保局工作人员”，说他在武汉用医保卡套现 268 万元，还收了 5 万元好处费，已经把案子移交给“公安局”。接着一个“警官”打来电话，准确报出了他的身份证号、住址和退休前的单位，说要想洗清嫌疑，就得把全部存款转到社保卡账户，否则要冻结医保、银行卡，还要追究刑事责任。刘大爷按对方的要求下载了软件，还开了个能一直通着话的功能，走到哪都要向对方报告。", why: "对方知道他的身份证号、住址；一边说“医保要冻结”，一边说“要坐牢、要追责”。刘大爷怕看病不能报销，也怕坐牢，急得整夜睡不着。", loss: "差点把 43 万元定期存折挂失、转走。5 月 23 日他到银行，非要提前把 43 万转走；柜员发现不对劲，联系了他的女婿，又耐心劝他。最后他明白是骗局，钱保住了。", lesson: "医保有问题，自己打 12393 或去医保大厅问。陌生人说您“洗钱”“套现”，让转钱、下载软件的，都是骗子。", source: { name: "中国银行保险报 / 腾讯新闻", title: "43万元存款，七旬老人信女婿还是信“警官”？", date: "2025-05-26", url: "https://news.qq.com/rain/a/20250526A092OZ00" } },
+    { label: "第 6 课", title: "视频里的“孙子”要 5 万", steps: "郑州的李奶奶接到一通视频电话。屏幕上，是许久未见的孙子的脸，声音也是孙子的声音，说自己出了急事，需要 5 万元周转。李奶奶挂了电话就往银行去。", why: "李奶奶没想过“孙子的脸和声音也能被做出来”。骗子用的，正是孙子平时发在网上的自拍照和视频。", loss: "这次没有损失。银行工作人员提醒她账户有风险，让她给孙子打电话确认；孙子说她根本没跟自己要过钱。李奶奶这才知道自己碰上了假孙子，5 万元没转出去。", lesson: "视频里的脸和声音也可能是假的。转账之前，一定用原来的号码打回去，问一句只有家里人知道的事。", source: { name: "人民日报海外版 / 中工网", title: "“融”观中国丨AI“坑老”，守护伞要撑好！", date: "2026-04-13", url: "https://www.workercn.cn/c/2026-04-13/8778488.shtml" } },
+  ];
+  function buildCases() {
+    var list = document.getElementById("casesList");
+    if (!list || list.getAttribute("data-built")) return;
+    list.setAttribute("data-built", "1");
+    list.innerHTML = CASES.map(function (c) {
+      return '<details class="panel"><summary><strong>' + escCase(c.title) + '</strong> <span class="chip">' + escCase(c.label) + '</span></summary>' +
+        '<p class="case-label">骗子怎么一步步做</p><p>' + escCase(c.steps) + '</p>' +
+        '<p class="case-label">老人为什么信了</p><p>' + escCase(c.why) + '</p>' +
+        '<p class="case-label">损失</p><p>' + escCase(c.loss) + '</p>' +
+        '<p class="case-label">教训</p><p>' + escCase(c.lesson) + '</p>' +
+        '<p class="case-source">原文：<a href="' + escCase(c.source.url) + '" target="_blank" rel="noopener noreferrer">' + escCase(c.source.name) + '《' + escCase(c.source.title) + '》</a>（' + escCase(c.source.date) + '）</p></details>';
+    }).join("");
+  }
+  buildCases();
 </script>
 
 
