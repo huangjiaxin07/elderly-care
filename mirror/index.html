@@ -675,19 +675,28 @@ window.protoShare = async function () {
 
 
 <script>
-/* proto-auto-read: 进入页面只读标题；点一下不可跳转的框，才读那个框里的文字 */
+/* proto-auto-read: 进入页面只读标题；点一下不可跳转的框，读该框文字；再点同一框停止；播放时框体轻微脉冲 */
 (function () {
-  var audioEl = null, currentUrl = null, timer = null;
+  var audioEl = null, currentUrl = null, timer = null, readSeq = 0, activeEl = null;
   function settings() { try { return JSON.parse(localStorage.getItem("yinling.settings.v1") || "{}"); } catch (e) { return {}; } }
   function autoOn() { return settings().autoRead !== false; }
-  function stopRead() { if (audioEl) { try { audioEl.pause(); } catch (e) {} audioEl = null; } }
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
-  function titleText() {
-    var s = document.querySelector(".screen.active");
-    if (!s) return "";
-    var h = s.querySelector("h1") || s.querySelector(".greet");
-    return h ? clean(h.innerText) : "";
+  function clearActive() {
+    if (activeEl) { try { activeEl.classList.remove("is-reading"); } catch (e) {} }
+    activeEl = null;
   }
+  function stopRead() {
+    readSeq++;
+    if (audioEl) { try { audioEl.pause(); } catch (e) {} audioEl = null; }
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    clearActive();
+  }
+  function titleEl() {
+    var s = document.querySelector(".screen.active");
+    if (!s) return null;
+    return s.querySelector("h1") || s.querySelector(".greet");
+  }
+  function titleText() { var h = titleEl(); return h ? clean(h.innerText) : ""; }
   function browserSpeak(text) {
     try {
       if (!window.speechSynthesis) return;
@@ -696,27 +705,31 @@ window.protoShare = async function () {
       u.lang = "zh-CN"; window.speechSynthesis.speak(u);
     } catch (e) {}
   }
-  function readAloud(text) {
+  function markActive(el) { clearActive(); if (el) { activeEl = el; try { el.classList.add("is-reading"); } catch (e) {} } }
+  function readAloud(text, el) {
     text = clean(text);
     if (!text) return;
     stopRead();
-    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    var seq = ++readSeq;
+    markActive(el || null);
     fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 500) }) })
       .then(function (r) { if (!r.ok) throw new Error("tts " + r.status); return r.blob(); })
       .then(function (b) {
+        if (seq !== readSeq) return;
         if (currentUrl) { try { URL.revokeObjectURL(currentUrl); } catch (e) {} }
         currentUrl = URL.createObjectURL(b);
         audioEl = new Audio(currentUrl);
-        audioEl.play().catch(function () { browserSpeak(text); });
+        audioEl.onended = function () { if (seq === readSeq) clearActive(); };
+        audioEl.play().catch(function () { if (seq === readSeq) browserSpeak(text); });
       })
-      .catch(function () { browserSpeak(text); });
+      .catch(function () { if (seq === readSeq) browserSpeak(text); });
   }
   function scheduleTitle(delay) {
     if (timer) clearTimeout(timer);
     timer = setTimeout(function () {
       if (!autoOn()) return;
       var text = titleText();
-      if (text) readAloud(text);
+      if (text) readAloud(text, titleEl());
     }, delay == null ? 300 : delay);
   }
   window.addEventListener("hashchange", function () { scheduleTitle(350); });
@@ -729,8 +742,10 @@ window.protoShare = async function () {
     if (e.target.closest("a,button,input,textarea,select,summary,label")) return;
     var mod = e.target.closest(".panel,.lesson-item,.smallnote,.preview-card,.endnote-high,.why,.field-label,.chip");
     if (!mod) return;
+    // 正在读同一个框时，再点一下 → 停止
+    if (activeEl === mod && (readSeq > 0)) { stopRead(); return; }
     var text = clean(mod.innerText);
-    if (text) readAloud(text);
+    if (text) readAloud(text, mod);
   });
 
   if (autoOn()) scheduleTitle(1200);
