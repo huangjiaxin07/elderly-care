@@ -675,13 +675,19 @@ window.protoShare = async function () {
 
 
 <script>
-/* proto-auto-read: 把「每一段帮我读出来」接到 /api/tts 真正朗读 */
+/* proto-auto-read: 进入页面只读标题；点一下不可跳转的框，才读那个框里的文字 */
 (function () {
-  var audioEl = null, currentUrl = null;
+  var audioEl = null, currentUrl = null, timer = null;
   function settings() { try { return JSON.parse(localStorage.getItem("yinling.settings.v1") || "{}"); } catch (e) { return {}; } }
-  function autoOn() { var st = settings(); return st.autoRead !== false; }
+  function autoOn() { return settings().autoRead !== false; }
   function stopRead() { if (audioEl) { try { audioEl.pause(); } catch (e) {} audioEl = null; } }
-  function activeText() { var s = document.querySelector(".screen.active"); return s ? String(s.innerText || "").replace(/\s+/g, " ").trim() : ""; }
+  function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
+  function titleText() {
+    var s = document.querySelector(".screen.active");
+    if (!s) return "";
+    var h = s.querySelector("h1") || s.querySelector(".greet");
+    return h ? clean(h.innerText) : "";
+  }
   function browserSpeak(text) {
     try {
       if (!window.speechSynthesis) return;
@@ -691,6 +697,7 @@ window.protoShare = async function () {
     } catch (e) {}
   }
   function readAloud(text) {
+    text = clean(text);
     if (!text) return;
     stopRead();
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
@@ -704,19 +711,29 @@ window.protoShare = async function () {
       })
       .catch(function () { browserSpeak(text); });
   }
-  var timer = null;
-  function scheduleRead(delay) {
+  function scheduleTitle(delay) {
     if (timer) clearTimeout(timer);
     timer = setTimeout(function () {
       if (!autoOn()) return;
-      var text = activeText();
+      var text = titleText();
       if (text) readAloud(text);
     }, delay == null ? 300 : delay);
   }
-  window.addEventListener("hashchange", function () { scheduleRead(350); });
+  window.addEventListener("hashchange", function () { scheduleTitle(350); });
   var ar = document.getElementById("autoRead");
-  if (ar) ar.addEventListener("change", function () { if (ar.checked) scheduleRead(200); else stopRead(); });
-  if (autoOn()) scheduleRead(1200);
+  if (ar) ar.addEventListener("change", function () { if (ar.checked) scheduleTitle(200); else stopRead(); });
+
+  // 只读“不可跳转的框”：点面板/提示框里的文字就朗读它；链接、按钮、输入框照常操作，不朗读
+  document.addEventListener("click", function (e) {
+    if (!autoOn()) return;
+    if (e.target.closest("a,button,input,textarea,select,summary,label")) return;
+    var mod = e.target.closest(".panel,.lesson-item,.smallnote,.preview-card,.endnote-high,.why,.field-label,.chip");
+    if (!mod) return;
+    var text = clean(mod.innerText);
+    if (text) readAloud(text);
+  });
+
+  if (autoOn()) scheduleTitle(1200);
 })();
 </script>
 
