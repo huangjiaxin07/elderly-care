@@ -1,0 +1,28 @@
+<view class="wrap">
+  <view class="topbar">
+    <text class="brand">银龄无诈</text>
+    <text class="toplink" bindtap="goHome">返回首页</text>
+  </view>
+
+  <text class="h1 h1-small">把字和声音调到最舒服</text>
+
+  <view class="preview">
+    <text class="small">预览</text>
+    <text class="preview-text" style="font-size:{{previewSize}}rpx;">明天上午九点，社区有健康讲座。</text>
+  </view>
+
+  <text class="field-label">字号</text>
+  <view class="segs">
+    <view wx:for="{{fontOptions}}" wx:key="key" class="seg {{font === item.key ? 'on' : ''}}" data-key="{{item.key}}" data-size="{{item.size}}" bindtap="pickFont">
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+
+  <view class="switchrow">
+    <text>每一段帮我读出来</text>
+    <switch checked="{{autoRead}}" color="#1e6a55" bindchange="toggleAuto" />
+  </view>
+
+  <view class="btn btn-green" bindtap="done">完成</view>
+  <view class="clear" bindtap="clearData"><text>清空本机的记录</text></view>
+</view>

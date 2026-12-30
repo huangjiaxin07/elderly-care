@@ -1,22 +1,28 @@
-# 银龄无诈 · 微信小程序
+# 银龄无诈 · 微信小程序（原生版）
 
-## 结构
+全部是原生 WXML / WXSS / JS 页面，没有用 `<web-view>` 套网页。
 
-- `pages/index/index`：小程序首页。复刻新版手机首页：帮我看看消息、马上求助、今天学一招，底部是「辨别信息 / 求助 / 学一招」三栏。
-- `pages/webview/webview`：用 `<web-view>` 打开 `https://wbp.overpass.top/` 对应的手机版页面（`#input`、`#help`、`#learn`、`#settings`）。
-- `project.config.example.json`：项目配置模板（AppID 留空）。本地复制为 `project.config.json` 后填入 AppID；`project.config.json` 已加入 `.gitignore`，不进仓库。
+## 页面
 
-## 需要在微信公众平台后台确认
+- `pages/index` 首页：帮我看看消息、马上求助、今天学一招、底部三栏
+- `pages/input` 辨别信息：文字粘贴、拍照/截图（叫 /api/analyze/image）、语音（/api/asr）
+- `pages/result` 识别结果：高 / 中 / 低三档样式，依据、建议、读给我听、电话与分享
+- `pages/help` 求助：110 / 96110 拨号、已转钱三步
+- `pages/learn` 学一招：六节课、反诈小测验、真实诈骗案例讲解
+- `pages/lesson` 单课：视频、步骤、分机型步骤、千万别做、记住一句话、读给我听
+- `pages/quiz` 反诈小测验：8 题、解析、成绩、最好成绩
+- `pages/cases` 真实诈骗案例讲解：6 个来源可查的案例 + 原文链接（点击复制）
+- `pages/settings` 字号 / 声音
 
-**开发管理 → 开发设置 → 业务域名** 里添加：`https://wbp.overpass.top`（并把平台给的校验文件放到该站点根目录 `/`）。
-如果不配置业务域名，`<web-view>` 在真机上会打不开（开发者工具里勾选“不校验合法域名”可以调试）。
+数据在 `data/lessons.js`、`data/quiz.js`、`data/cases.js`，语音在 `utils/speak.js`（调 `/api/tts` 并播放）。
 
-## 上传
+## 后台需要配置的域名
 
-```bash
-node scripts/miniprogram-upload.mjs
-```
+开发管理 → 开发设置：
+- request 合法域名：`https://wbp.overpass.top`
+- downloadFile 合法域名：`https://wbp.overpass.top`（视频/音频会用到）
 
-- 读取 `.secret` 中的 `WX_APP_ID`，私钥用 `docs/privatewx.key`（两者都已加入 `.gitignore`，不会进仓库）
-- 上传后到「微信公众平台 → 版本管理」设为体验版或提交审核
-- 当前已上传版本：`1.0.0`
+## 配置与上传
+
+- 本地 `project.config.json` 的 AppID 从 `.secret` 读入，**已 gitignore**（仓库里只有 AppID 为空的 `project.config.example.json`）
+- 上传：`node scripts/miniprogram-upload.mjs`（私钥 `docs/privatewx.key`，也没进仓库）

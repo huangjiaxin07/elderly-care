@@ -1,0 +1,29 @@
+<view class="wrap">
+  <view class="backrow">
+    <text class="backlink" bindtap="goLearn">← 返回上一页</text>
+    <text class="redlink" bindtap="goHelp">求助</text>
+  </view>
+
+  <text class="h1 h1-small">真实诈骗案例讲解</text>
+  <text class="lead">以下案例来自公开新闻报道，每则末尾附原文链接。看看骗子是怎么一步步让人上当的。</text>
+
+  <view wx:for="{{cases}}" wx:key="label" wx:for-item="c" wx:for-index="ci" class="panel">
+    <view class="case-head" data-index="{{ci}}" bindtap="toggle">
+      <text class="case-title">{{c.title}}</text>
+      <text class="chip">{{c.label}}</text>
+    </view>
+    <block wx:if="{{c.open}}">
+      <text class="case-label">骗子怎么一步步做</text>
+      <text class="case-text">{{c.steps}}</text>
+      <text class="case-label">老人为什么信了</text>
+      <text class="case-text">{{c.why}}</text>
+      <text class="case-label">损失</text>
+      <text class="case-text">{{c.loss}}</text>
+      <text class="case-label">教训</text>
+      <text class="case-text">{{c.lesson}}</text>
+      <view class="case-source">原文：<text class="link" data-url="{{c.source.url}}" catchtap="copySource">{{c.source.name}}《{{c.source.title}}》（{{c.source.date}}）</text></view>
+    </block>
+  </view>
+
+  <text class="endnote">记住：凡是让您转账、要验证码、让您保密的，先停下来问家人或打 96110。</text>
+</view>

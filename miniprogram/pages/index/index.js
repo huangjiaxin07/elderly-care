@@ -1,10 +1,13 @@
 Page({
   open(e) {
     const target = e.currentTarget.dataset.target || "";
-    const url = "https://wbp.overpass.top/" + target;
-    wx.navigateTo({
-      url: "/pages/webview/webview?u=" + encodeURIComponent(url)
-    });
+    const map = {
+      "#input": "/pages/input/input",
+      "#help": "/pages/help/help",
+      "#learn": "/pages/learn/learn",
+      "#settings": "/pages/settings/settings"
+    };
+    wx.navigateTo({ url: map[target] || "/pages/input/input" });
   },
   onShareAppMessage() {
     return {

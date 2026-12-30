@@ -1,0 +1,35 @@
+<import src="../../templates/tabbar.wxml" />
+<view class="wrap">
+  <view class="backrow">
+    <text class="backlink" bindtap="goHome">← 返回首页</text>
+    <text class="backlink" bindtap="goSettings">字号 / 声音</text>
+  </view>
+
+  <text class="h1 h1-small">今天学一招</text>
+  <text class="lead">一次学一个小动作，点开就能听。</text>
+
+  <view wx:for="{{lessons}}" wx:key="id">
+    <view wx:if="{{index === 0}}" class="featured" data-id="{{item.id}}" bindtap="openLesson">
+      <text class="chip">先学这个 · 第 1 课</text>
+      <text class="featured-title">{{item.title}}</text>
+      <text class="featured-sub">{{item.summary}}</text>
+      <text class="featured-hint">约 30 秒 · 点开看视频和步骤 →</text>
+    </view>
+    <view wx:else class="bigrow" data-id="{{item.id}}" bindtap="openLesson">
+      <view class="body"><text class="t">{{item.title}}</text><text class="s">{{item.summary}}</text></view>
+      <text class="arr">›</text>
+    </view>
+  </view>
+
+  <view class="bigrow" bindtap="openQuiz">
+    <view class="body"><text class="t">反诈小测验</text><text class="s">八道小题，看看您会怎么办</text></view>
+    <text class="arr">›</text>
+  </view>
+  <view class="bigrow" bindtap="openCases">
+    <view class="body"><text class="t">真实诈骗案例讲解</text><text class="s">六个真实故事，看看骗子怎么让人上当</text></view>
+    <text class="arr">›</text>
+  </view>
+
+  <text class="endnote">六节课都在这儿，点开就能看视频、听讲解。</text>
+</view>
+<template is="tabbar" data="{{active:'learn'}}" />

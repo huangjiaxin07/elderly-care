@@ -1,5 +1,5 @@
 {
-  "description": "银龄无诈 · 微信小程序（首页 + web-view 接入新版网页）",
+  "description": "银龄无诈 · 微信小程序（原生页面全功能）",
   "packOptions": {
     "ignore": [],
     "include": []

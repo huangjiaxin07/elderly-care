@@ -1,0 +1,36 @@
+<view class="wrap">
+  <view class="backrow">
+    <text class="backlink" bindtap="goHome">← 返回首页</text>
+    <text class="redlink" bindtap="goHelp">求助</text>
+  </view>
+
+  <text class="h1">把让您拿不准的消息给我看</text>
+  <text class="lead">先别转钱、别点链接、别给验证码。</text>
+
+  <view class="bigrow" bindtap="chooseImage">
+    <text class="ico">📷</text>
+    <view class="body"><text class="t">拍下来 / 传截图</text><text class="s">拍张照片，或从相册选一张</text></view>
+    <text class="arr">›</text>
+  </view>
+
+  <view class="bigrow" bindtap="toggleVoice">
+    <text class="ico">🎤</text>
+    <view class="body"><text class="t">按住说话</text><text class="s">{{voiceHint}}</text></view>
+    <text class="arr">›</text>
+  </view>
+
+  <view class="bigrow" bindtap="pasteText">
+    <text class="ico">📋</text>
+    <view class="body"><text class="t">把文字贴给我</text><text class="s">长按复制，再点这里粘贴</text></view>
+    <text class="arr">›</text>
+  </view>
+
+  <textarea class="textarea" placeholder="也可以直接把短信、微信的内容打在这里……" value="{{text}}" bindinput="onInput" maxlength="4000" auto-height></textarea>
+  <text class="status">{{status}}</text>
+  <view class="btn btn-green" bindtap="analyze">帮我看看</view>
+
+  <text class="smallnote">拍之前，请先遮住：姓名、证件、银行卡、验证码、住址。
+拿不准？也可以先问问家人或社区。</text>
+</view>
+<import src="../../templates/tabbar.wxml" />
+<template is="tabbar" data="{{active:'input'}}" />

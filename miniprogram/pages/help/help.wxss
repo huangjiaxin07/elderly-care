@@ -1,0 +1,9 @@
+.twocol { display: flex; gap: 16rpx; }
+.half { flex: 1; margin-top: 8rpx; padding: 28rpx 8rpx; font-size: 30rpx; }
+.btn-sub { display: block; font-size: 30rpx; }
+.sub-title { display: block; font-size: 34rpx; font-weight: 800; margin: 30rpx 0 10rpx; }
+.step { display: flex; align-items: flex-start; gap: 18rpx; margin: 20rpx 0; }
+.step-num { width: 48rpx; height: 48rpx; border-radius: 50%; background: #e5d9c0; text-align: center; line-height: 48rpx; font-weight: 800; font-size: 26rpx; flex: none; }
+.step-body { flex: 1; }
+.step-t { display: block; font-size: 31rpx; font-weight: 800; }
+.step-s { display: block; font-size: 26rpx; color: #5c6b61; }

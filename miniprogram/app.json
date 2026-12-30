@@ -1,7 +1,14 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/webview/webview"
+    "pages/input/input",
+    "pages/result/result",
+    "pages/help/help",
+    "pages/learn/learn",
+    "pages/lesson/lesson",
+    "pages/quiz/quiz",
+    "pages/cases/cases",
+    "pages/settings/settings"
   ],
   "window": {
     "navigationBarTitleText": "银龄无诈",
@@ -11,5 +18,6 @@
     "backgroundTextStyle": "dark"
   },
   "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
   "sitemapLocation": "sitemap.json"
 }

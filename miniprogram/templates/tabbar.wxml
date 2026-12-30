@@ -1,0 +1,13 @@
+<template name="tabbar">
+  <view class="tabbar">
+    <view class="tab {{active === 'input' ? 'on' : ''}}" bindtap="goTab" data-url="/pages/input/input">
+      <text class="tab-icon">🔍</text><text>辨别信息</text>
+    </view>
+    <view class="tab {{active === 'help' ? 'on' : ''}}" bindtap="goTab" data-url="/pages/help/help">
+      <text class="tab-icon">☎</text><text>求助</text>
+    </view>
+    <view class="tab {{active === 'learn' ? 'on' : ''}}" bindtap="goTab" data-url="/pages/learn/learn">
+      <text class="tab-icon">📖</text><text>学一招</text>
+    </view>
+  </view>
+</template>

@@ -1,0 +1,8 @@
+.preview { background: #fffdf6; border: 1px solid #ddd3bf; border-radius: 20rpx; padding: 22rpx 24rpx; margin: 14rpx 0 22rpx; }
+.preview-text { display: block; margin-top: 6rpx; font-weight: 700; }
+.field-label { display: block; color: #5c6b61; font-size: 26rpx; margin-top: 20rpx; }
+.segs { display: flex; gap: 12rpx; margin: 12rpx 0 10rpx; }
+.seg { flex: 1; text-align: center; background: #fffdf6; border: 1px solid #ddd3bf; border-radius: 16rpx; padding: 22rpx 0; font-size: 30rpx; font-weight: 700; }
+.seg.on { background: #1e6a55; border-color: #1e6a55; color: #fffaf0; }
+.switchrow { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #ddd3bf; padding: 24rpx 0; margin-top: 16rpx; font-size: 30rpx; }
+.clear { text-align: center; color: #5c6b61; font-size: 26rpx; margin-top: 30rpx; }

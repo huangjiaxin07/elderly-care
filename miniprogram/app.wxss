@@ -2,5 +2,48 @@ page {
   background: #f4efe2;
   color: #23352d;
   font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 30rpx;
   line-height: 1.6;
 }
+.wrap { padding: 20rpx 32rpx 160rpx; box-sizing: border-box; min-height: 100vh; }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 6rpx 2rpx 18rpx; }
+.brand { font-size: 40rpx; font-weight: 800; color: #1e6a55; letter-spacing: 2rpx; }
+.toplink { font-size: 26rpx; color: #5c6b61; border-bottom: 1px solid #ddd3bf; padding-bottom: 2rpx; }
+.backrow { display: flex; align-items: center; justify-content: space-between; padding: 8rpx 0 10rpx; font-size: 26rpx; }
+.backlink { color: #5c6b61; }
+.redlink { color: #b4402f; font-weight: 700; }
+.h1 { display: block; font-size: 50rpx; font-weight: 900; line-height: 1.35; margin: 14rpx 0 8rpx; }
+.h1-small { font-size: 42rpx; }
+.lead { display: block; color: #5c6b61; font-size: 29rpx; margin-bottom: 18rpx; }
+.chip { display: inline-block; background: #efe5d2; color: #5c6b61; border-radius: 999rpx; padding: 4rpx 18rpx; font-size: 24rpx; }
+.bigrow { display: flex; align-items: center; gap: 20rpx; background: #fffdf6; border: 1px solid #ddd3bf; border-radius: 24rpx; padding: 26rpx 24rpx; margin: 16rpx 0; }
+.bigrow .ico { font-size: 44rpx; width: 60rpx; text-align: center; flex: none; }
+.bigrow .body { flex: 1; }
+.bigrow .t { display: block; font-size: 32rpx; font-weight: 700; }
+.bigrow .s { display: block; color: #5c6b61; font-size: 25rpx; }
+.bigrow .arr { color: #5c6b61; font-size: 38rpx; }
+.btn { display: block; width: 100%; box-sizing: border-box; text-align: center; border-radius: 20rpx; padding: 26rpx 16rpx; font-size: 34rpx; font-weight: 800; margin-top: 20rpx; border: 1px solid #ddd3bf; background: #fffdf6; color: #23352d; }
+.btn-green { background: #1e6a55; color: #fffaf0; border-color: #1e6a55; }
+.btn-red { background: #b4402f; color: #fff8ef; border-color: #b4402f; }
+.btn-plain { background: #fffdf6; color: #1e6a55; border-color: #1e6a55; }
+.btn-soft { background: #fffdf6; color: #5c6b61; }
+.panel { background: #fffdf6; border: 1px solid #ddd3bf; border-radius: 24rpx; padding: 24rpx; margin: 16rpx 0; }
+.panel-green { background: #f0f8f3; border-color: #9fc5b4; }
+.panel-green .pt { display: block; color: #1e6a55; font-weight: 800; margin-bottom: 4rpx; }
+.smallnote { display: block; background: #efe8d8; border-radius: 18rpx; padding: 20rpx; color: #5c6b61; font-size: 25rpx; margin-top: 20rpx; line-height: 1.7; }
+.small { font-size: 25rpx; color: #5c6b61; }
+.endnote { display: block; margin-top: 24rpx; color: #5c6b61; font-size: 26rpx; }
+.endnote-high { margin-top: 24rpx; padding: 22rpx 20rpx; background: #fff4e5; border: 2px solid #e0a53a; border-radius: 20rpx; text-align: center; color: #23352d; font-size: 27rpx; line-height: 1.8; font-weight: 600; }
+.quiz-q { display: block; font-size: 33rpx; font-weight: 800; margin: 16rpx 0 8rpx; }
+.quiz-opt { display: block; border: 1px solid #ddd3bf; background: #fffdf6; border-radius: 16rpx; padding: 20rpx 24rpx; font-size: 28rpx; margin: 12rpx 0; }
+.quiz-opt.correct { border-color: #1e6a55; background: #eaf5ee; }
+.quiz-opt.wrong { border-color: #b4402f; background: #fbece7; }
+.quiz-fb { font-size: 26rpx; color: #5c6b61; margin-top: 12rpx; display: block; }
+.case-label { display: block; margin: 16rpx 0 4rpx; color: #1e6a55; font-weight: 800; font-size: 26rpx; }
+.case-text { display: block; font-size: 28rpx; line-height: 1.7; }
+.case-source { display: block; margin-top: 16rpx; font-size: 24rpx; color: #5c6b61; }
+.case-source .link { color: #1e6a55; text-decoration: underline; }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; background: #fffdf6; border-top: 2px solid #ddd3bf; padding-bottom: env(safe-area-inset-bottom); }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 112rpx; font-size: 26rpx; font-weight: 700; color: #23352d; }
+.tab.on { color: #1e6a55; }
+.tab-icon { font-size: 40rpx; line-height: 1.1; }

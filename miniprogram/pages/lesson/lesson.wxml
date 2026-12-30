@@ -1,0 +1,39 @@
+<view class="wrap">
+  <view class="backrow">
+    <text class="backlink" bindtap="goLearn">← 返回上一页</text>
+    <text class="redlink" bindtap="goHelp">求助</text>
+  </view>
+
+  <text class="chip">第 {{no}} 课 · {{lesson.duration}}</text>
+  <text class="h1 h1-small">{{lesson.title}}</text>
+  <text class="lead">{{lesson.summary}}</text>
+
+  <video wx:if="{{lesson.video}}" class="video" controls src="{{lesson.video.src}}" poster="{{lesson.video.poster}}" show-center-play-btn object-fit="contain"></video>
+  <text wx:if="{{lesson.video}}" class="small">{{lesson.video.caption}}</text>
+
+  <view class="panel"><text class="case-text">{{lesson.scene}}</text></view>
+
+  <view wx:for="{{lesson.steps}}" wx:key="*this" class="lesson-item">
+    <text class="num">{{index + 1}}</text>
+    <text class="case-text">{{item}}</text>
+  </view>
+
+  <block wx:for="{{lesson.tabs}}" wx:key="label" wx:for-item="tab">
+    <view class="panel">
+      <text class="case-label">{{tab.label}}</text>
+      <view wx:for="{{tab.steps}}" wx:key="*this" class="tab-step">· {{item}}</view>
+    </view>
+  </block>
+
+  <view class="panel">
+    <text class="case-label">千万别做</text>
+    <view wx:for="{{lesson.dont}}" wx:key="*this" class="tab-step">· {{item}}</view>
+  </view>
+
+  <view class="panel panel-green">
+    <text class="pt">记住一句话</text>
+    <text class="case-text">{{lesson.tip}}</text>
+  </view>
+
+  <view class="btn btn-soft" bindtap="readAloud">🔊 读给我听</view>
+</view>

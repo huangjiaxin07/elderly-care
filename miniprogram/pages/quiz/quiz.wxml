@@ -1,0 +1,30 @@
+<view class="wrap">
+  <view class="backrow">
+    <text class="backlink" bindtap="goLearn">← 返回上一页</text>
+    <text class="redlink" bindtap="goHelp">求助</text>
+  </view>
+
+  <text class="h1 h1-small">反诈小测验</text>
+  <text class="lead">遇到这些情况，您会怎么办？八道小题，选错了也没关系，会告诉您为什么。</text>
+  <text class="quiz-best">最好成绩：{{bestText}}</text>
+
+  <block wx:if="{{!finished}}">
+    <text class="chip">第 {{idx + 1}} / {{total}} 题</text>
+    <text class="quiz-q">{{q.question}}</text>
+    <view wx:for="{{q.options}}" wx:key="*this" class="quiz-opt {{answered && index === q.correct ? 'correct' : ''}} {{answered && index === chosen && chosen !== q.correct ? 'wrong' : ''}}" data-index="{{index}}" bindtap="choose">
+      <text>{{item}}</text>
+    </view>
+    <block wx:if="{{answered}}">
+      <text class="quiz-fb">{{correct ? '答对了。' : '这题选得不对。'}}{{q.explanation}}</text>
+      <view class="btn btn-green" bindtap="next">{{nextLabel}}</view>
+    </block>
+  </block>
+
+  <block wx:if="{{finished}}">
+    <view class="panel">
+      <text class="quiz-q">您答对了 {{score}} / {{total}} 题</text>
+      <text class="case-text">{{score === total ? '全对，真棒！' : '没关系，记住了下次就不会上当。'}}</text>
+    </view>
+    <view class="btn btn-green" bindtap="restart">再测一次</view>
+  </block>
+</view>
