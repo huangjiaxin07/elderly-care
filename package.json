@@ -5,6 +5,7 @@
   "description": "银龄无诈 · 老年人数字助老 Web 平台（大字体模式 + AI 反诈识别）",
   "scripts": {
     "dev": "vite",
+    "dev:mirror": "node scripts/mirror-dev.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },

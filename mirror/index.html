@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>银龄无诈 · 建议原型</title>
+<title>银龄无诈 · 数字生活，有人帮</title>
 <style>
   :root { --bg:#f4efe2; --card:#fffdf6; --ink:#23352d; --muted:#5c6b61; --green:#1e6a55; --green-d:#144b3c; --red:#b4402f; --line:#ddd3bf; --gold:#e8b64d; }
   * { box-sizing: border-box; }
@@ -91,6 +91,8 @@
     text-decoration: none; color: var(--ink); font-size: .78rem; font-weight: 800; }
   .tabbar a svg { width: 26px; height: 26px; }
   .tabbar a[aria-current="page"] { color: var(--green); }
+  .tabbar .nav-brand { display: none; }
+  .tabbar .nav-links { display: contents; }
 
 
   .bigrow { width: 100%; font-family: inherit; color: var(--ink); cursor: pointer; text-align: left; font-size: inherit; }
@@ -120,6 +122,8 @@
   .learn-tip .learn-tip-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
   .learn-tip .learn-tip-go { color: var(--green); font-weight: 800; }
   .learn-tip .learn-tip-time { text-align: right; }
+  .learn-shortcuts { display: grid; gap: 12px; margin: 14px 0; }
+  .learn-shortcuts .bigrow { margin: 0; }
 
   /* 首页最底下「今天学一招」卡片底色 */
   .learn-tip { background: #eef4ff; }
@@ -165,6 +169,121 @@
   .case-sum-wrap { flex: 1; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .case-voice-btn { font-size: .72rem; padding: 2px 10px; }
 #casesList .case-sum-wrap strong { white-space: pre-line; line-height: 1.45; }
+
+  /* 桌面端：全屏铺开，主导航置顶 */
+  @media (min-width: 960px) {
+    .screen {
+      width: 100%;
+      max-width: none;
+      padding: 94px 40px 80px;
+      box-shadow: none;
+    }
+    .screen .topbar { justify-content: flex-end; }
+    .screen .topbar .brand { display: none; }
+
+    .tabbar {
+      top: 0;
+      bottom: auto;
+      left: 0;
+      transform: none;
+      width: 100%;
+      max-width: none;
+      height: 68px;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-top: 0;
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 4px 24px rgba(30, 46, 37, .08);
+    }
+    .tabbar .nav-brand {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      min-height: 0;
+      padding: 0;
+      color: var(--green);
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-decoration: none;
+    }
+    .tabbar .nav-brand img { width: 30px; height: 30px; border-radius: 8px; display: block; flex: none; }
+    .tabbar .nav-links { display: flex; align-items: center; gap: 8px; }
+    .tabbar .nav-links a {
+      flex-direction: row;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: .86rem;
+      font-weight: 700;
+    }
+    .tabbar .nav-links a svg { width: 20px; height: 20px; }
+    .tabbar .nav-links a:hover { background: #eef4ef; color: var(--green); }
+    .tabbar .nav-links a[aria-current="page"] { background: var(--green); color: #fffaf0; }
+
+    #home.active {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, .65fr);
+      grid-template-areas:
+        "top top"
+        "greet learn"
+        "big learn"
+        "urgent footnote";
+      column-gap: 28px;
+      align-items: start;
+      align-content: start;
+    }
+    #home .topbar { grid-area: top; }
+    #home .greet { grid-area: greet; margin: 16px 0 12px; }
+    #home .big-action { grid-area: big; margin: 0 0 14px; }
+    #home .urgent { grid-area: urgent; margin: 0; }
+    #home .learn-tip {
+      grid-area: learn;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      align-self: stretch;
+      margin-top: 16px;
+      padding: 24px 26px;
+    }
+    #home .learn-tip strong { font-size: 1.22rem; line-height: 1.45; }
+    #home .footnote { grid-area: footnote; text-align: left; margin: 14px 0 0; align-self: start; }
+
+    #input.active {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 16px;
+      align-content: start;
+    }
+    #input > .backrow,
+    #input > h1,
+    #input > .lead,
+    #input > #protoText,
+    #input > .proto-status,
+    #input > #protoAnalyzeBtn,
+    #input > .smallnote { grid-column: 1 / -1; }
+    #input > .bigrow { margin: 0; }
+
+    #learn .learn-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #learn .lesson-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    #learn .lesson-list .big-action { grid-column: 1 / -1; margin: 0; }
+    #learn .lesson-list .bigrow { margin: 0; }
+
+    #casesList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    #casesList details { margin: 0; }
+  }
 </style>
 </head>
 <body>
@@ -353,7 +472,7 @@
 <section class="screen" id="quiz">
   <div class="backrow"><a href="#learn"><img class="proto-logo" src="/assets/favicon.svg" alt="" width="26" height="26" />← 返回上一页</a><a class="red" href="#help">求助</a></div>
   <h1 class="small">反诈小测验</h1>
-  <p class="lead">遇到这些情况，您会怎么办？四道小题，选错了也没关系，会告诉您为什么。</p>
+  <p class="lead">遇到这些情况，您会怎么办？八道小题，选错了也没关系，会告诉您为什么。</p>
   <p class="quiz-best" id="quizBest"></p>
   <div id="quizBox"></div>
 </section>
@@ -387,13 +506,18 @@
   <label class="switchrow" for="autoRead"><span>每一段帮我读出来</span><span class="switch"><input type="checkbox" id="autoRead" checked /><span class="slider" aria-hidden="true"></span></span></label>
 
   <a class="btn green" href="#home" style="margin-top:18px;">完成</a>
-  <p class="endnote" style="text-align:center;"><a href="#home" onclick="try{localStorage.removeItem('proto-log')}catch(e){}" style="color:var(--muted);text-decoration:none">清空本机的记录</a></p>
+  <p class="endnote" style="text-align:center;"><a href="#home" onclick="try{localStorage.removeItem('proto-log');localStorage.removeItem('yinling.quizBest.v1');localStorage.removeItem('yinling.quizBest.v2')}catch(e){}" style="color:var(--muted);text-decoration:none">清空本机的记录</a></p>
 </section>
 
-<nav class="tabbar" aria-label="底部导航">
-  <a href="#input" data-tab="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg><span>辨别信息</span></a>
-  <a href="#help" data-tab="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 18v-5a6 6 0 0 1 12 0v5"/><path d="M4 21h16M12 2v2M4.5 5.5l1.4 1.4M19.5 5.5l-1.4 1.4"/><path d="M9 18h6"/></svg><span>求助</span></a>
-  <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><span>学一招</span></a>
+<nav class="tabbar" aria-label="栏目导航">
+  <a class="nav-brand" href="#home" aria-label="银龄无诈 首页">
+    <img src="/assets/favicon.svg" alt="" width="30" height="30" /><span>银龄无诈</span>
+  </a>
+  <div class="nav-links">
+    <a href="#input" data-tab="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg><span>辨别信息</span></a>
+    <a href="#help" data-tab="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 18v-5a6 6 0 0 1 12 0v5"/><path d="M4 21h16M12 2v2M4.5 5.5l1.4 1.4M19.5 5.5l-1.4 1.4"/><path d="M9 18h6"/></svg><span>求助</span></a>
+    <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><span>学一招</span></a>
+  </div>
 </nav>
 
 <div class="proto-tag">镜像预览 · 按建议原型改版</div>
@@ -422,7 +546,7 @@
 
   // 底部栏高亮：输入/结果 → 辨别信息；求助 → 求助；字号 → 我的
   (function () {
-    var groups = { input: "input", "result-high": "input", "result-mid": "input", "result-safe": "input", help: "help", learn: "learn", lesson: "learn" };
+    var groups = { input: "input", "result-high": "input", "result-mid": "input", "result-safe": "input", help: "help", learn: "learn", lesson: "learn", quiz: "learn", cases: "learn" };
     function mark() {
       var id = (location.hash || "#home").slice(1);
       var tab = groups[id] || "";
@@ -557,7 +681,7 @@
     setStatus("请慢慢说，说完点一下按钮。");
   });
 
-  // 学一学：用真实六节安全课数据
+  // 学一学：用真实安全课数据
   var lessons = null;
   function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
   function openLesson(i) {
@@ -592,17 +716,32 @@
     var screen = document.getElementById("learn");
     screen.querySelectorAll(".big-action,.bigrow,.endnote").forEach(function (x) { x.remove(); });
     var wrap = document.createElement("div");
+    wrap.className = "lesson-list";
     var html = "";
     lessons.forEach(function (L, i) {
       if (i === 0) html += '<a class="big-action" href="#lesson" data-lesson-index="0"><span class="chip">先学这个 · 第 1 课</span><span class="lab" style="font-size:1.15rem;margin-top:8px;">' + esc(L.title) + '</span><span class="hint">' + esc(L.summary) + '</span></a>';
       else html += '<a class="bigrow" href="#lesson" data-lesson-index="' + i + '"><span><strong>' + esc(L.title) + '</strong><span>' + esc(L.summary) + '</span></span><span class="arr">›</span></a>';
     });
     wrap.innerHTML = html;
+    var quizEntry = document.createElement("a");
+    quizEntry.className = "bigrow";
+    quizEntry.href = "#quiz";
+    quizEntry.innerHTML = '<span><strong>反诈小测验</strong><span>八道小题，看看您会怎么办</span></span><span class="arr">›</span>';
+    var casesEntry = document.createElement("a");
+    casesEntry.className = "bigrow";
+    casesEntry.href = "#cases";
+    casesEntry.innerHTML = '<span><strong>真实诈骗案例讲解</strong><span>六个真实故事，看看骗子怎么让人上当</span></span><span class="arr">›</span>';
+    var shortcuts = document.createElement("div");
+    shortcuts.className = "learn-shortcuts";
+    shortcuts.appendChild(quizEntry);
+    shortcuts.appendChild(casesEntry);
+    screen.appendChild(shortcuts);
     screen.appendChild(wrap);
-    var note = document.createElement("p"); note.className = "endnote"; note.textContent = "六节课都在这儿，点开就能看视频、听讲解。";
+    var lessonCount = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"][lessons.length] || String(lessons.length);
+    var note = document.createElement("p");
+    note.className = "endnote";
+    note.textContent = lessonCount + "节课都在这儿，点开就能看视频、听讲解。";
     screen.appendChild(note);
-    var quizEntry = document.createElement("a"); quizEntry.className = "bigrow"; quizEntry.href = "#quiz"; quizEntry.innerHTML = '<span><strong>反诈小测验</strong><span>八道小题，看看您会怎么办</span></span><span class="arr">›</span>'; screen.appendChild(quizEntry);
-    var casesEntry = document.createElement("a"); casesEntry.className = "bigrow"; casesEntry.href = "#cases"; casesEntry.innerHTML = '<span><strong>真实诈骗案例讲解</strong><span>六个真实故事，看看骗子怎么让人上当</span></span><span class="arr">›</span>'; screen.appendChild(casesEntry);
     wrap.querySelectorAll("[data-lesson-index]").forEach(function (el) { el.addEventListener("click", function () { openLesson(Number(el.dataset.lessonIndex)); }); });
   }
   loadLessons();
@@ -618,6 +757,14 @@
     { question: "有人说有个“养老公寓项目”，年赚 20%，保本保息、稳赚不赔，该怎么办？", options: ["马上投钱，稳赚不赔", "先投一点试试看", "不投钱，先和家人商量"], correct: 2, explanation: "高收益、保本、稳赚不赔，多半是骗局。投资前先和家人商量。" },
     { question: "收到短信说“养老金补贴已到账，点链接领取”，应该怎么办？", options: ["点开链接，填上银行卡号", "不点链接，去官方 App 或问社区", "转发给好友一起领"], correct: 1, explanation: "补贴、养老金不会让您点陌生短信链接。去官方 App、社区或社保部门问清楚。" },
   ];
+  var QUIZ_BEST_KEY = "yinling.quizBest.v2";
+  try {
+    var oldBest = JSON.parse(localStorage.getItem("yinling.quizBest.v1") || "null");
+    if (oldBest && typeof oldBest.score === "number" && oldBest.total === QUIZ.length && !localStorage.getItem(QUIZ_BEST_KEY)) {
+      localStorage.setItem(QUIZ_BEST_KEY, JSON.stringify({ score: oldBest.score, total: oldBest.total }));
+    }
+    localStorage.removeItem("yinling.quizBest.v1");
+  } catch (e) {}
   var quizIndex = 0, quizScore = 0, quizAnswered = false;
   function initQuiz() {
     if (location.hash === "#quiz") { quizIndex = 0; quizScore = 0; renderQuiz(); }
@@ -628,8 +775,8 @@
     var el = document.getElementById("quizBest");
     if (!el) return;
     var best = null;
-    try { best = JSON.parse(localStorage.getItem("yinling.quizBest.v1") || "null"); } catch (e) {}
-    el.textContent = best && typeof best.score === "number" ? "最好成绩：" + best.score + " / " + QUIZ.length + " 题" : "最好成绩：还没有作答";
+    try { best = JSON.parse(localStorage.getItem(QUIZ_BEST_KEY) || "null"); } catch (e) {}
+    el.textContent = best && typeof best.score === "number" && best.total === QUIZ.length ? "最好成绩：" + best.score + " / " + QUIZ.length + " 题" : "最好成绩：还没有作答";
   }
   function renderQuiz() {
     var box = document.getElementById("quizBox");
@@ -667,8 +814,8 @@
     var box = document.getElementById("quizBox");
     var score = quizScore, total = QUIZ.length;
     try {
-      var prev = JSON.parse(localStorage.getItem("yinling.quizBest.v1") || "null");
-      if (!prev || score > prev.score) localStorage.setItem("yinling.quizBest.v1", JSON.stringify({ score: score, total: total }));
+      var prev = JSON.parse(localStorage.getItem(QUIZ_BEST_KEY) || "null");
+      if (!prev || prev.total !== total || score > prev.score) localStorage.setItem(QUIZ_BEST_KEY, JSON.stringify({ score: score, total: total }));
     } catch (e) {}
     box.innerHTML = '<p class="quiz-q">您答对了 ' + score + ' / ' + total + ' 题</p>' +
       '<p class="quiz-note">' + (score === total ? "全对，真棒！" : "没关系，记住了下次就不会上当。") + '</p>' +
